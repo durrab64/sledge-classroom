@@ -10,6 +10,8 @@ import './styles/cp10-admin.css';
 import { AuthProvider } from '@/contexts';
 import { GlobalExperienceProvider } from '@/features/global/GlobalExperienceContext';
 import { Router } from './app/router';
+import { PwaInstallPrompt } from './pwa/PwaInstallPrompt';
+import { PwaUpdatePrompt } from './pwa/PwaUpdatePrompt';
 import { installLegacyHashBridge } from '@/lib/legacyHash';
 
 // Legacy hash normalization runs in `app/router.tsx` before the router is
@@ -23,5 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Router />
       </GlobalExperienceProvider>
     </AuthProvider>
+    <PwaUpdatePrompt />
+    <PwaInstallPrompt />
   </React.StrictMode>,
 );

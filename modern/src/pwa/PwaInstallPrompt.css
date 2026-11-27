@@ -1,0 +1,210 @@
+.pwa-install-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: rgba(2, 6, 23, 0.42);
+    animation: pwaInstallFadeIn 0.2s ease-out;
+}
+
+@media (min-width: 640px) {
+    .pwa-install-backdrop {
+        align-items: center;
+    }
+}
+
+.pwa-install-sheet {
+    width: min(460px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    padding: 20px;
+    background: var(--bg-card, #ffffff);
+    color: var(--text-primary, #0f172a);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg, 0 12px 40px rgba(0, 0, 0, 0.22));
+    font-family: var(--ui-font, 'Inter', sans-serif);
+    animation: pwaInstallSlideUp 0.24s ease-out;
+}
+
+.pwa-install-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.pwa-install-icon {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.pwa-install-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pwa-install-heading h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.pwa-install-heading p {
+    margin: 6px 0 0;
+    color: var(--text-secondary, #64748b);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.pwa-install-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary, #64748b);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pwa-install-close:hover {
+    background: var(--bg-secondary, #f4f4f5);
+    color: var(--text-primary, #0f172a);
+}
+
+.pwa-install-instructions {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--bg-secondary, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+}
+
+.pwa-install-steps-title {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.pwa-install-steps {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-secondary, #64748b);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.pwa-install-steps li {
+    margin-bottom: 6px;
+}
+
+.pwa-install-steps li i {
+    margin-right: 6px;
+    color: var(--accent-color, #6366f1);
+}
+
+.pwa-install-note {
+    margin: 10px 0 0;
+    color: var(--text-secondary, #64748b);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.pwa-install-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.pwa-install-primary,
+.pwa-install-secondary {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pwa-install-primary {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+
+.pwa-install-primary:hover {
+    background: #4338ca;
+}
+
+.pwa-install-secondary {
+    background: transparent;
+    color: var(--text-primary, #0f172a);
+    border-color: var(--border-color, #e2e8f0);
+}
+
+.pwa-install-secondary:hover {
+    background: var(--bg-secondary, #f4f4f5);
+}
+
+.pwa-install-primary:focus-visible,
+.pwa-install-secondary:focus-visible,
+.pwa-install-close:focus-visible {
+    outline: 2px solid var(--accent-color, #6366f1);
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .pwa-install-actions {
+        flex-direction: column;
+    }
+
+    .pwa-install-primary,
+    .pwa-install-secondary {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pwa-install-backdrop,
+    .pwa-install-sheet {
+        animation: none;
+    }
+}
+
+@keyframes pwaInstallFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes pwaInstallSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
