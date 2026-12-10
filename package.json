@@ -1,0 +1,28 @@
+{
+  "name": "lms-for-my-class-lmao",
+  "version": "1.0.0",
+  "description": "",
+  "main": "admin-auth.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/durrab64/sledge-classroom.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/durrab64/sledge-classroom/issues"
+  },
+  "homepage": "https://github.com/durrab64/sledge-classroom#readme",
+  "devDependencies": {
+    "jsdom": "^31.0.0"
+  }
+}

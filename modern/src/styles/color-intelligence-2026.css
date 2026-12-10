@@ -1,0 +1,1425 @@
+/* ===================================================
+   COLOR INTELLIGENCE — 2026 REFINEMENT LAYER
+   ===================================================
+   A late-loaded, color-only layer. It does not change
+   layout, structure, typography or behaviour. It replaces
+   the remaining split-brain palette (cool slate chrome
+   around warm editorial pages) with one semantic system:
+
+     · warm ink / parchment neutrals for the default theme
+     · a readable "chrome accent" per Zanpakuto theme
+     · an always-light "hero accent" for the dark hero,
+       footer and archive panel
+     · curated surface, text and border ramps per theme
+     · one focus-ring contract and one button contract
+
+   Signature accents from visualSettings.ts (THEME_ACCENTS)
+   remain untouched for particles, cursor and ambient effects.
+   The floating dock no longer uses a fixed signature accent:
+   its chrome is derived from the active theme (see section 13).
+   This layer only refines the surrounding token layers.
+
+   New tints use color-mix(in oklab, …) so hue ramps stay
+   perceptually even. Base tokens stay hex so contrast
+   ratios can be audited exactly.
+   =================================================== */
+
+/* ===================================================
+   1. SEMANTIC TOKENS — DEFAULT THEME (INK & BRASS)
+   =================================================== */
+
+html:not([data-zanpakuto]) {
+    /* Surfaces: warm paper in light, warm ink in dark. */
+    --bg-primary: #faf6ee;
+    --bg-secondary: #f2ebdc;
+    --bg-tertiary: #e9dfcb;
+    --bg-card: #fffdf8;
+    --bg-card-hover: #f7efdf;
+    --bg-nav: rgba(250, 246, 237, 0.9);
+    --bg-modal: #fffdf8;
+    --bg-overlay: rgba(20, 16, 10, 0.55);
+    --bg-input: #fffdf8;
+    --bg-hero: linear-gradient(168deg, #07060a 0%, #0c0a10 44%, #060608 100%);
+
+    --text-primary: #191510;
+    --text-secondary: #564e3f;
+    --text-tertiary: #6f6553;
+    --text-inverse: #faf6ee;
+    --text-link: #255bc4;
+
+    --border-color: #d8cab0;
+    --border-color-hover: #9c7630;
+
+    --shadow-sm: 0 1px 2px rgba(40, 32, 18, 0.06);
+    --shadow-md: 0 6px 18px -8px rgba(40, 32, 18, 0.18), 0 2px 5px rgba(40, 32, 18, 0.06);
+    --shadow-lg: 0 18px 40px -18px rgba(40, 32, 18, 0.25), 0 6px 14px -8px rgba(40, 32, 18, 0.12);
+    --shadow-xl: 0 30px 70px -30px rgba(40, 32, 18, 0.35);
+    --shadow-card: 0 1px 2px rgba(40, 32, 18, 0.05), 0 10px 30px -18px rgba(40, 32, 18, 0.25);
+    --shadow-card-hover: 0 18px 45px -22px rgba(110, 79, 20, 0.45);
+
+    /* Editorial chrome follows the brass identity. */
+    --chrome-accent: #6e4f14;
+    --chrome-accent-rgb: 110, 79, 20;
+    --hero-accent: #f0d59a;
+    --hero-accent-strong: #f8e7bd;
+    --hero-glow-a: #d9b877;
+    --hero-glow-b: #2a355e;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"]:not([data-zanpakuto]) {
+    --bg-primary: #07070a;
+    --bg-secondary: #0a0a0f;
+    --bg-tertiary: #15141b;
+    --bg-card: #101017;
+    --bg-card-hover: rgba(231, 205, 147, 0.09);
+    --bg-nav: rgba(7, 7, 10, 0.92);
+    --bg-modal: #101017;
+    --bg-overlay: rgba(0, 0, 0, 0.68);
+    --bg-input: #16151c;
+    --bg-hero: linear-gradient(168deg, #07060a 0%, #0c0a10 44%, #060608 100%);
+
+    --text-primary: #f4efe3;
+    --text-secondary: #bdb4a4;
+    --text-tertiary: #8f8677;
+    --text-inverse: #0b0a0d;
+    --text-link: #8ab4ff;
+
+    --border-color: #272530;
+    --border-color-hover: #8a6a33;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 22px -10px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 22px 48px -22px rgba(0, 0, 0, 0.7);
+    --shadow-xl: 0 36px 80px -34px rgba(0, 0, 0, 0.8);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 34px -20px rgba(0, 0, 0, 0.7);
+    --shadow-card-hover: 0 22px 54px -24px rgba(231, 205, 147, 0.3);
+
+    --chrome-accent: #e7cd93;
+    --chrome-accent-rgb: 231, 205, 147;
+    --hero-accent: #f0d59a;
+    --hero-accent-strong: #f8e7bd;
+    --hero-glow-a: #d9b877;
+    --hero-glow-b: #223058;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* ===================================================
+   2. SEMANTIC TOKENS — ZANPAKUTO THEMES
+   =================================================== */
+
+/* --- Getsuga Tensho — monochrome steel --- */
+html[data-zanpakuto="getsuga-tensho"] {
+    --bg-primary: #f7f7f8;
+    --bg-secondary: #f0f0f2;
+    --bg-tertiary: #e6e6e9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f4f4f5;
+    --bg-nav: rgba(247, 247, 248, 0.93);
+    --bg-modal: #ffffff;
+    --bg-overlay: rgba(0, 0, 0, 0.58);
+    --bg-input: #ffffff;
+    --bg-hero: linear-gradient(150deg, #18181b 0%, #27272a 52%, #09090b 100%);
+
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-tertiary: #6b6b73;
+    --text-inverse: #ffffff;
+    --text-link: #3f3f46;
+
+    --border-color: #dcdcdf;
+    --border-color-hover: #3f3f46;
+    --shadow-card-hover: 0 18px 42px -20px rgba(9, 9, 11, 0.35);
+
+    --chrome-accent: #3f3f46;
+    --chrome-accent-rgb: 63, 63, 70;
+    --hero-accent: #f4f4f5;
+    --hero-accent-strong: #ffffff;
+    --hero-glow-a: #e4e4e7;
+    --hero-glow-b: #3f3f46;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="getsuga-tensho"] {
+    --bg-primary: #050506;
+    --bg-secondary: #0b0b0d;
+    --bg-tertiary: #1a1a1d;
+    --bg-card: #111113;
+    --bg-card-hover: rgba(255, 255, 255, 0.07);
+    --bg-nav: rgba(5, 5, 6, 0.93);
+    --bg-modal: #111113;
+    --bg-overlay: rgba(0, 0, 0, 0.72);
+    --bg-input: #171719;
+    --bg-hero: linear-gradient(150deg, #050505 0%, #17171a 52%, #09090b 100%);
+
+    --text-primary: #fafafa;
+    --text-secondary: #b0b0b8;
+    --text-tertiary: #83838c;
+    --text-inverse: #050506;
+    --text-link: #d4d4d8;
+
+    --border-color: #2a2a2e;
+    --border-color-hover: #a1a1aa;
+    --shadow-card-hover: 0 22px 54px -24px rgba(244, 244, 245, 0.22);
+
+    --chrome-accent: #f4f4f5;
+    --chrome-accent-rgb: 244, 244, 245;
+    --hero-accent: #f4f4f5;
+    --hero-accent-strong: #ffffff;
+    --hero-glow-a: #e4e4e7;
+    --hero-glow-b: #3f3f46;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Nozarashi — black steel & lightning yellow --- */
+html[data-zanpakuto="nozarashi"] {
+    --bg-primary: #fbf7e8;
+    --bg-secondary: #f6efd6;
+    --bg-tertiary: #efe4bd;
+    --bg-card: #fffdf4;
+    --bg-card-hover: #f8f0d2;
+    --bg-nav: rgba(251, 247, 232, 0.93);
+    --bg-modal: #fffdf4;
+    --bg-overlay: rgba(24, 20, 8, 0.56);
+    --bg-input: #fffdf4;
+    --bg-hero: linear-gradient(150deg, #0c0b06 0%, #1b1607 52%, #3a2a06 100%);
+
+    --text-primary: #1c190e;
+    --text-secondary: #5c5340;
+    --text-tertiary: #7a6f56;
+    --text-inverse: #fffdf4;
+    --text-link: #7a5a06;
+
+    --border-color: #e6d9a6;
+    --border-color-hover: #a9850a;
+    --shadow-card-hover: 0 18px 42px -20px rgba(122, 90, 6, 0.32);
+
+    --chrome-accent: #7a5a06;
+    --chrome-accent-rgb: 122, 90, 6;
+    --hero-accent: #f5d565;
+    --hero-accent-strong: #ffe58a;
+    --hero-glow-a: #eab308;
+    --hero-glow-b: #5a3a05;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="nozarashi"] {
+    --bg-primary: #080806;
+    --bg-secondary: #10100c;
+    --bg-tertiary: #1d1b13;
+    --bg-card: #16150f;
+    --bg-card-hover: rgba(234, 179, 8, 0.1);
+    --bg-nav: rgba(8, 8, 6, 0.93);
+    --bg-modal: #16150f;
+    --bg-overlay: rgba(0, 0, 0, 0.72);
+    --bg-input: #1c1a12;
+    --bg-hero: linear-gradient(150deg, #080806 0%, #171307 52%, #3a2705 100%);
+
+    --text-primary: #f7f2df;
+    --text-secondary: #cfc6ac;
+    --text-tertiary: #a89d7e;
+    --text-inverse: #0b0a06;
+    --text-link: #f0cf5a;
+
+    --border-color: #302c1f;
+    --border-color-hover: #d4af37;
+    --shadow-card-hover: 0 22px 54px -24px rgba(234, 179, 8, 0.28);
+
+    --chrome-accent: #f0cf5a;
+    --chrome-accent-rgb: 240, 207, 90;
+    --hero-accent: #f5d565;
+    --hero-accent-strong: #ffe58a;
+    --hero-glow-a: #eab308;
+    --hero-glow-b: #5a3a05;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Senbonzakura — sakura dusk --- */
+html[data-zanpakuto="senbonzakura"] {
+    --bg-primary: #fdf7fa;
+    --bg-secondary: #f9edf3;
+    --bg-tertiary: #f4dfe9;
+    --bg-card: #fffbfd;
+    --bg-card-hover: #fbeef5;
+    --bg-nav: rgba(253, 247, 250, 0.93);
+    --bg-modal: #fffbfd;
+    --bg-overlay: rgba(44, 8, 32, 0.55);
+    --bg-input: #fffbfd;
+    --bg-hero: linear-gradient(150deg, #0b050e 0%, #200a2b 52%, #4a044e 100%);
+
+    --text-primary: #3a0a33;
+    --text-secondary: #7a3a60;
+    --text-tertiary: #866071;
+    --text-inverse: #fffbfd;
+    --text-link: #a31f63;
+
+    --border-color: #efd5e1;
+    --border-color-hover: #c02a72;
+    --shadow-card-hover: 0 18px 42px -20px rgba(163, 31, 99, 0.3);
+
+    --chrome-accent: #a31f63;
+    --chrome-accent-rgb: 163, 31, 99;
+    --hero-accent: #f9a8d4;
+    --hero-accent-strong: #fbcfe8;
+    --hero-glow-a: #ec4899;
+    --hero-glow-b: #4c1d95;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="senbonzakura"] {
+    --bg-primary: #0b050e;
+    --bg-secondary: #130a19;
+    --bg-tertiary: #24132d;
+    --bg-card: #1a0d21;
+    --bg-card-hover: rgba(244, 114, 182, 0.1);
+    --bg-nav: rgba(11, 5, 14, 0.93);
+    --bg-modal: #1a0d21;
+    --bg-overlay: rgba(0, 0, 0, 0.72);
+    --bg-input: #22112b;
+    --bg-hero: linear-gradient(150deg, #0b050e 0%, #290833 52%, #4a044e 100%);
+
+    --text-primary: #fdf2f8;
+    --text-secondary: #f2bcd4;
+    --text-tertiary: #c69ab2;
+    --text-inverse: #0b050e;
+    --text-link: #f9a8d4;
+
+    --border-color: #3a1a43;
+    --border-color-hover: #ec4899;
+    --shadow-card-hover: 0 22px 54px -24px rgba(236, 72, 153, 0.32);
+
+    --chrome-accent: #f9a8d4;
+    --chrome-accent-rgb: 249, 168, 212;
+    --hero-accent: #f9a8d4;
+    --hero-accent-strong: #fbcfe8;
+    --hero-glow-a: #ec4899;
+    --hero-glow-b: #4c1d95;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Kyoka Suigetsu — violet mirror --- */
+html[data-zanpakuto="kyoka-suigetsu"] {
+    --bg-primary: #f8f5ff;
+    --bg-secondary: #f1ebfd;
+    --bg-tertiary: #e6dcf7;
+    --bg-card: #fdfbff;
+    --bg-card-hover: #f4edff;
+    --bg-nav: rgba(248, 245, 255, 0.93);
+    --bg-modal: #fdfbff;
+    --bg-overlay: rgba(24, 8, 48, 0.55);
+    --bg-input: #fdfbff;
+    --bg-hero: linear-gradient(150deg, #07030f 0%, #170733 52%, #3b0764 100%);
+
+    --text-primary: #24104a;
+    --text-secondary: #5b3b8c;
+    --text-tertiary: #7a6899;
+    --text-inverse: #fdfbff;
+    --text-link: #6d3bb0;
+
+    --border-color: #e2d5f5;
+    --border-color-hover: #8b5cf6;
+    --shadow-card-hover: 0 18px 42px -20px rgba(109, 59, 176, 0.3);
+
+    --chrome-accent: #6d3bb0;
+    --chrome-accent-rgb: 109, 59, 176;
+    --hero-accent: #c9a7f7;
+    --hero-accent-strong: #ddc6ff;
+    --hero-glow-a: #a855f7;
+    --hero-glow-b: #1e1b4b;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="kyoka-suigetsu"] {
+    --bg-primary: #07030f;
+    --bg-secondary: #0e0720;
+    --bg-tertiary: #1d0f39;
+    --bg-card: #150a2b;
+    --bg-card-hover: rgba(192, 132, 252, 0.1);
+    --bg-nav: rgba(7, 3, 15, 0.93);
+    --bg-modal: #150a2b;
+    --bg-overlay: rgba(0, 0, 0, 0.74);
+    --bg-input: #1b0d34;
+    --bg-hero: linear-gradient(150deg, #07030f 0%, #1b0738 52%, #3b0764 100%);
+
+    --text-primary: #f6f2ff;
+    --text-secondary: #c9b3ea;
+    --text-tertiary: #a68dc6;
+    --text-inverse: #07030f;
+    --text-link: #c9a7f7;
+
+    --border-color: #2e1a50;
+    --border-color-hover: #a855f7;
+    --shadow-card-hover: 0 22px 54px -24px rgba(168, 85, 247, 0.32);
+
+    --chrome-accent: #c9a7f7;
+    --chrome-accent-rgb: 201, 167, 247;
+    --hero-accent: #c9a7f7;
+    --hero-accent-strong: #ddc6ff;
+    --hero-glow-a: #a855f7;
+    --hero-glow-b: #1e1b4b;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Tensa Zangetsu — crimson bankai --- */
+html[data-zanpakuto="tensa-zangetsu"] {
+    --bg-primary: #fdf8f8;
+    --bg-secondary: #f9eeee;
+    --bg-tertiary: #f2dede;
+    --bg-card: #fffdfd;
+    --bg-card-hover: #fdf0f0;
+    --bg-nav: rgba(253, 248, 248, 0.93);
+    --bg-modal: #fffdfd;
+    --bg-overlay: rgba(36, 4, 4, 0.56);
+    --bg-input: #fffdfd;
+    --bg-hero: linear-gradient(150deg, #0a0000 0%, #1a0000 52%, #3d0000 100%);
+
+    --text-primary: #1c0808;
+    --text-secondary: #7a2a2a;
+    --text-tertiary: #956361;
+    --text-inverse: #fffdfd;
+    --text-link: #a1252b;
+
+    --border-color: #eed3d3;
+    --border-color-hover: #c0363c;
+    --shadow-card-hover: 0 18px 42px -20px rgba(161, 37, 43, 0.3);
+
+    --chrome-accent: #a1252b;
+    --chrome-accent-rgb: 161, 37, 43;
+    --hero-accent: #ffa3a3;
+    --hero-accent-strong: #ffc4c4;
+    --hero-glow-a: #ef4444;
+    --hero-glow-b: #450a0a;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="tensa-zangetsu"] {
+    --bg-primary: #060000;
+    --bg-secondary: #0c0303;
+    --bg-tertiary: #1c0909;
+    --bg-card: #140606;
+    --bg-card-hover: rgba(239, 68, 68, 0.1);
+    --bg-nav: rgba(6, 0, 0, 0.94);
+    --bg-modal: #140606;
+    --bg-overlay: rgba(0, 0, 0, 0.76);
+    --bg-input: #190707;
+    --bg-hero: linear-gradient(150deg, #060000 0%, #140000 52%, #320000 100%);
+
+    --text-primary: #f7f3f3;
+    --text-secondary: #e6b6b6;
+    --text-tertiary: #bd8989;
+    --text-inverse: #060000;
+    --text-link: #ffa3a3;
+
+    --border-color: #341010;
+    --border-color-hover: #ef4444;
+    --shadow-card-hover: 0 22px 54px -24px rgba(239, 68, 68, 0.34);
+
+    --chrome-accent: #ffa3a3;
+    --chrome-accent-rgb: 255, 163, 163;
+    --hero-accent: #ffa3a3;
+    --hero-accent-strong: #ffc4c4;
+    --hero-glow-a: #ef4444;
+    --hero-glow-b: #450a0a;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Hogyoku — violet orb & crimson core --- */
+html[data-zanpakuto="hogyoku"] {
+    --bg-primary: #fbf7ff;
+    --bg-secondary: #f5edfc;
+    --bg-tertiary: #ecdef7;
+    --bg-card: #fffdff;
+    --bg-card-hover: #f8f0ff;
+    --bg-nav: rgba(251, 247, 255, 0.93);
+    --bg-modal: #fffdff;
+    --bg-overlay: rgba(36, 6, 48, 0.55);
+    --bg-input: #fffdff;
+    --bg-hero: linear-gradient(150deg, #0a0114 0%, #24063c 52%, #3b0620 100%);
+
+    --text-primary: #2a0a3e;
+    --text-secondary: #6b3a8e;
+    --text-tertiary: #80639a;
+    --text-inverse: #fffdff;
+    --text-link: #7b2a9e;
+
+    --border-color: #ead9f4;
+    --border-color-hover: #a855f7;
+    --shadow-card-hover: 0 18px 42px -20px rgba(123, 42, 158, 0.3);
+
+    --chrome-accent: #7b2a9e;
+    --chrome-accent-rgb: 123, 42, 158;
+    --hero-accent: #dab6ff;
+    --hero-accent-strong: #ead4ff;
+    --hero-glow-a: #c084fc;
+    --hero-glow-b: #7f1d3a;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="hogyoku"] {
+    --bg-primary: #05010b;
+    --bg-secondary: #0b0417;
+    --bg-tertiary: #1a0a31;
+    --bg-card: #120724;
+    --bg-card-hover: rgba(192, 132, 252, 0.1);
+    --bg-nav: rgba(5, 1, 11, 0.94);
+    --bg-modal: #120724;
+    --bg-overlay: rgba(0, 0, 0, 0.76);
+    --bg-input: #180a2c;
+    --bg-hero: linear-gradient(150deg, #05010b 0%, #1b0533 52%, #3b0620 100%);
+
+    --text-primary: #faf5ff;
+    --text-secondary: #d9bff2;
+    --text-tertiary: #b69bd0;
+    --text-inverse: #05010b;
+    --text-link: #dab6ff;
+
+    --border-color: #301a4a;
+    --border-color-hover: #c084fc;
+    --shadow-card-hover: 0 22px 54px -24px rgba(192, 132, 252, 0.34);
+
+    --chrome-accent: #dab6ff;
+    --chrome-accent-rgb: 218, 182, 255;
+    --hero-accent: #dab6ff;
+    --hero-accent-strong: #ead4ff;
+    --hero-glow-a: #c084fc;
+    --hero-glow-b: #7f1d3a;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Blood Moon — Tensa Zangetsu lunar override --- */
+html[data-zanpakuto="tensa-zangetsu"][data-blood-moon="true"] {
+    --bg-primary: #fff9f9;
+    --bg-secondary: #fdeeee;
+    --bg-tertiary: #f7e2e2;
+    --bg-card: #fffdfd;
+    --bg-card-hover: #fef2f2;
+    --bg-nav: rgba(255, 249, 249, 0.94);
+    --bg-modal: #fffdfd;
+    --bg-input: #fffdfd;
+    --bg-hero: linear-gradient(150deg, #0a0000 0%, #2a0005 52%, #66000e 100%);
+
+    --text-primary: #1a0406;
+    --text-secondary: #6e1a1e;
+    --text-tertiary: #8e5b5d;
+    --text-inverse: #fffdfd;
+    --text-link: #a10f1a;
+
+    --border-color: #f0cfd0;
+    --border-color-hover: #d11a24;
+    --shadow-card-hover: 0 18px 44px -20px rgba(209, 26, 36, 0.34);
+
+    --chrome-accent: #a10f1a;
+    --chrome-accent-rgb: 161, 15, 26;
+    --hero-accent: #ff8f95;
+    --hero-accent-strong: #ffb3b8;
+    --hero-glow-a: #ff1e27;
+    --hero-glow-b: #450a0a;
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-zanpakuto="tensa-zangetsu"][data-blood-moon="true"] {
+    --bg-primary: #030000;
+    --bg-secondary: #090102;
+    --bg-tertiary: #1a0406;
+    --bg-card: #120304;
+    --bg-card-hover: rgba(255, 30, 39, 0.1);
+    --bg-nav: rgba(3, 0, 0, 0.96);
+    --bg-modal: #120304;
+    --bg-overlay: rgba(0, 0, 0, 0.8);
+    --bg-input: #170305;
+    --bg-hero: linear-gradient(150deg, #030000 0%, #150004 52%, #2a0008 100%);
+
+    --text-primary: #fff7f6;
+    --text-secondary: #f0b6b6;
+    --text-tertiary: #c98f8f;
+    --text-inverse: #030000;
+    --text-link: #ff8f95;
+
+    --border-color: #3b0a0e;
+    --border-color-hover: #ff1e27;
+    --shadow-card-hover: 0 22px 58px -24px rgba(255, 30, 39, 0.4);
+
+    --chrome-accent: #ff8f95;
+    --chrome-accent-rgb: 255, 143, 149;
+    --hero-accent: #ff8f95;
+    --hero-accent-strong: #ffb3b8;
+    --hero-glow-a: #ff1e27;
+    --hero-glow-b: #450a0a;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Void look — neutral abyss, no warm cast --- */
+/* `[data-theme]` raises specificity to match the per-theme dark blocks so the
+   neutral abyss wins regardless of the active Zanpakuto theme. */
+html[data-theme][data-look="void"] {
+    --bg-primary: #000000;
+    --bg-secondary: #000000;
+    --bg-tertiary: #060606;
+    --bg-card: #070707;
+    --bg-card-hover: #0d0d0d;
+    --bg-nav: rgba(0, 0, 0, 0.94);
+    --bg-modal: #070707;
+    --bg-overlay: rgba(0, 0, 0, 0.82);
+    --bg-input: #0c0c0c;
+
+    --text-primary: #f4f4f4;
+    --text-secondary: #b0b0b0;
+    --text-tertiary: #858585;
+    --text-inverse: #000000;
+    --text-link: #d4d4d4;
+
+    --border-color: #1b1b1b;
+    --border-color-hover: #3a3a3a;
+
+    --chrome-accent: #e3e3e3;
+    --chrome-accent-rgb: 227, 227, 227;
+    --hero-accent: #f0f0f0;
+    --hero-accent-strong: #ffffff;
+    --hero-glow-a: #ffffff;
+    --hero-glow-b: #3a3a3a;
+    --focus-ring: var(--chrome-accent);
+}
+
+/* --- Custom accent — readable derivatives of the visitor colour --- */
+html[data-custom-accent] {
+    --chrome-accent: color-mix(in oklab, var(--custom-accent) 38%, #1b1710);
+    --chrome-accent-rgb: var(--custom-accent-rgb);
+    --hero-accent: color-mix(in oklab, var(--custom-accent) 55%, #ffffff);
+    --hero-accent-strong: color-mix(in oklab, var(--custom-accent) 38%, #ffffff);
+    --hero-glow-a: var(--custom-accent);
+    --focus-ring: var(--chrome-accent);
+}
+
+html[data-theme="dark"][data-custom-accent] {
+    --chrome-accent: color-mix(in oklab, var(--custom-accent) 62%, #ffffff);
+    --hero-accent: color-mix(in oklab, var(--custom-accent) 62%, #ffffff);
+    --hero-accent-strong: color-mix(in oklab, var(--custom-accent) 45%, #ffffff);
+    --focus-ring: var(--chrome-accent);
+}
+
+/* A visitor can choose any accent, including near-black or pure white. The
+   fixed colour mixes above collapse at those extremes (black chrome on a
+   dark canvas, black hero text on the hero ink). Keep the visitor's hue and
+   chroma but clamp perceptual lightness into a readable window. The mixes
+   stay as the fallback for engines without relative colour syntax. */
+@supports (color: oklch(from red l c h)) {
+    html[data-custom-accent] {
+        --chrome-accent: oklch(from var(--custom-accent) clamp(0.3, l, 0.5) c h);
+        --hero-accent: oklch(from var(--custom-accent) clamp(0.74, l, 0.88) c h);
+        --hero-accent-strong: oklch(from var(--custom-accent) clamp(0.84, l, 0.94) c h);
+    }
+
+    html[data-theme="dark"][data-custom-accent] {
+        --chrome-accent: oklch(from var(--custom-accent) clamp(0.68, l, 0.88) c h);
+        --hero-accent: oklch(from var(--custom-accent) clamp(0.74, l, 0.88) c h);
+        --hero-accent-strong: oklch(from var(--custom-accent) clamp(0.84, l, 0.94) c h);
+    }
+}
+
+/* ===================================================
+   3. BASE CANVAS
+   =================================================== */
+
+body {
+    background:
+        radial-gradient(110% 70% at 100% 0%, color-mix(in oklab, var(--chrome-accent) 4%, transparent) 0%, transparent 52%),
+        var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+::selection {
+    background: color-mix(in oklab, var(--chrome-accent) 26%, transparent);
+    color: var(--text-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--text-tertiary) 52%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--text-tertiary) 74%, transparent);
+}
+
+html {
+    scrollbar-color: color-mix(in oklab, var(--text-tertiary) 55%, transparent) transparent;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--text-tertiary) 42%, transparent);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--text-tertiary) 62%, transparent);
+}
+
+/* ===================================================
+   4. NAVBAR
+   =================================================== */
+
+.navbar {
+    background: var(--bg-nav);
+    border-bottom-color: color-mix(in oklab, var(--chrome-accent) 24%, var(--border-color));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 18px rgba(40, 32, 18, 0.05);
+}
+
+[data-theme="dark"] .navbar {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.03),
+        0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+.logo-icon {
+    background: linear-gradient(145deg, #5b8df5 0%, #2f5fbf 48%, #16346e 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 4px 14px rgba(59, 130, 246, 0.32);
+}
+
+.navbar .nav-link:hover::after {
+    background: color-mix(in oklab, var(--chrome-accent) 38%, var(--border-color));
+}
+
+.navbar .nav-link.active::after,
+[data-theme="dark"] .navbar .nav-link.active::after {
+    background: var(--chrome-accent);
+}
+
+.navbar .nav-link.active i,
+[data-theme="dark"] .navbar .nav-link.active i {
+    color: var(--chrome-accent);
+}
+
+.theme-toggle:hover {
+    color: var(--chrome-accent);
+    border-color: color-mix(in oklab, var(--chrome-accent) 45%, var(--border-color));
+    background: color-mix(in oklab, var(--chrome-accent) 10%, var(--bg-card));
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+    background: color-mix(in oklab, var(--chrome-accent) 12%, var(--bg-card));
+    border-color: color-mix(in oklab, var(--chrome-accent) 45%, var(--border-color));
+}
+
+.mobile-menu .mobile-link.active,
+[data-theme="dark"] .mobile-menu .mobile-link.active {
+    border-left-color: var(--chrome-accent);
+}
+
+.mobile-menu .mobile-link.active i,
+[data-theme="dark"] .mobile-menu .mobile-link.active i {
+    color: var(--chrome-accent);
+}
+
+/* Brand lockup and navigation states are chrome, not a fixed azure
+   badge. --chrome-accent already flips lightness with the mode, so the
+   inverse text token keeps the cap legible on every theme. */
+html[data-theme] .logo-icon {
+    background: linear-gradient(
+        145deg,
+        color-mix(in oklab, var(--chrome-accent) 86%, #ffffff) 0%,
+        var(--chrome-accent) 52%,
+        color-mix(in oklab, var(--chrome-accent) 78%, #000000) 100%
+    );
+    color: var(--text-inverse);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 4px 16px color-mix(in oklab, var(--chrome-accent) 34%, transparent);
+}
+
+html[data-theme] .nav-logo:hover .logo-icon {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        0 6px 20px color-mix(in oklab, var(--chrome-accent) 46%, transparent);
+}
+
+html[data-theme] .logo-accent,
+html[data-theme="dark"] .logo-accent,
+html[data-theme][data-zanpakuto] .logo-accent {
+    color: var(--chrome-accent) !important;
+}
+
+html[data-theme] .nav-link:hover {
+    color: var(--chrome-accent);
+    background: color-mix(in oklab, var(--chrome-accent) 8%, transparent);
+}
+
+html[data-theme] .nav-link.active {
+    color: var(--chrome-accent);
+    background: color-mix(in oklab, var(--chrome-accent) 10%, transparent);
+}
+
+html[data-theme="dark"] .nav-link:hover {
+    color: var(--chrome-accent);
+    background: color-mix(in oklab, var(--chrome-accent) 12%, transparent);
+}
+
+html[data-theme="dark"] .nav-link.active {
+    color: var(--chrome-accent);
+    background: color-mix(in oklab, var(--chrome-accent) 15%, transparent);
+}
+
+/* ===================================================
+   5. HERO — CINEMATIC THEME LIGHT
+   =================================================== */
+
+.page-home .hero {
+    background:
+        radial-gradient(115% 88% at 84% -6%, color-mix(in oklab, var(--hero-glow-a) 28%, transparent) 0%, transparent 54%),
+        radial-gradient(85% 78% at 4% 104%, color-mix(in oklab, var(--hero-glow-b) 32%, transparent) 0%, transparent 60%),
+        radial-gradient(65% 55% at 50% 118%, color-mix(in oklab, var(--hero-accent) 9%, transparent) 0%, transparent 62%),
+        linear-gradient(168deg, #07060a 0%, #0c0a10 44%, #060608 100%);
+    border-bottom-color: color-mix(in oklab, var(--hero-accent) 26%, transparent);
+}
+
+.hero-orbit {
+    border-color: color-mix(in oklab, var(--hero-accent) 18%, transparent);
+}
+
+.hero-orbit-2 {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.hero-kicker {
+    color: rgba(244, 238, 226, 0.64);
+}
+
+.hero-chapter,
+.page-home .hero-title-gold {
+    color: var(--hero-accent);
+}
+
+/* A restrained metallic ramp on the display line. The flat colour above
+   remains the fallback for engines without text clipping. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .page-home .hero-title-gold {
+        background: linear-gradient(
+            180deg,
+            var(--hero-accent-strong) 0%,
+            var(--hero-accent) 62%,
+            var(--hero-accent) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@media (forced-colors: active) {
+    .page-home .hero-title-gold {
+        background: none;
+        -webkit-background-clip: border-box;
+        background-clip: border-box;
+        color: CanvasText;
+    }
+}
+
+.hero-kicker-rule {
+    background: color-mix(in oklab, var(--hero-accent) 42%, transparent);
+}
+
+.hero-open {
+    border-color: color-mix(in oklab, var(--hero-accent) 42%, transparent);
+    color: var(--hero-accent-strong);
+}
+
+.hero-vertical {
+    color: color-mix(in oklab, var(--hero-accent) 58%, transparent);
+}
+
+.page-home .hero-greeting {
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.page-home .hero-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.page-home .hero .hero-cta {
+    background: linear-gradient(
+        180deg,
+        var(--hero-accent-strong) 0%,
+        var(--hero-accent) 54%,
+        color-mix(in oklab, var(--hero-accent) 80%, #7a5410) 100%
+    ) !important;
+    border-color: color-mix(in oklab, var(--hero-accent) 68%, #7a5410) !important;
+    color: #17120a !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(90, 60, 10, 0.22),
+        0 12px 30px color-mix(in oklab, var(--hero-accent) 20%, transparent),
+        0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.page-home .hero .hero-cta:hover {
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--hero-accent-strong) 80%, #ffffff) 0%,
+        var(--hero-accent-strong) 52%,
+        var(--hero-accent) 100%
+    ) !important;
+    border-color: var(--hero-accent-strong) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(90, 60, 10, 0.18),
+        0 16px 36px color-mix(in oklab, var(--hero-accent) 28%, transparent),
+        0 3px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+.hero-secondary {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.hero-secondary:hover {
+    color: #ffffff;
+    border-bottom-color: var(--hero-accent);
+}
+
+.page-home .stat-label {
+    color: rgba(255, 255, 255, 0.52);
+}
+
+.page-home .stat-number {
+    color: color-mix(in oklab, var(--hero-accent) 16%, #f6f1e6);
+}
+
+.hero-foot {
+    color: rgba(244, 241, 234, 0.54);
+}
+
+.hero-foot-line {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ===================================================
+   6. HOME GATEWAY & ARCHIVE CARDS
+   =================================================== */
+
+.gateway-card {
+    background:
+        radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--chrome-accent) 7%, transparent) 0%, transparent 55%),
+        linear-gradient(
+            165deg,
+            color-mix(in oklab, var(--bg-card) 94%, var(--chrome-accent)) 0%,
+            var(--bg-card) 52%,
+            color-mix(in oklab, var(--bg-card) 97%, var(--bg-tertiary)) 100%
+        );
+    border-color: color-mix(in oklab, var(--border-color) 88%, var(--chrome-accent));
+    box-shadow:
+        inset 0 1px 0 color-mix(in oklab, var(--chrome-accent) 14%, transparent),
+        var(--shadow-card);
+}
+
+.gateway-card::before {
+    background: var(--chrome-accent);
+}
+
+.gateway-card:hover {
+    border-color: color-mix(in oklab, var(--chrome-accent) 62%, var(--border-color));
+    box-shadow:
+        inset 0 1px 0 color-mix(in oklab, var(--chrome-accent) 18%, transparent),
+        var(--shadow-card-hover);
+}
+
+.gateway-icon {
+    border-color: color-mix(in oklab, var(--chrome-accent) 24%, var(--border-color));
+    color: var(--chrome-accent);
+}
+
+.gateway-cta {
+    color: var(--chrome-accent);
+}
+
+.gateway-card--archive {
+    border-color: color-mix(in oklab, var(--hero-accent) 28%, transparent);
+    background:
+        radial-gradient(120% 100% at 88% 0%, color-mix(in oklab, var(--hero-glow-a) 30%, transparent) 0%, transparent 58%),
+        linear-gradient(155deg, #17131d 0%, #0b0910 72%, #08070c 100%);
+    color: #f4f1ea;
+    box-shadow:
+        inset 0 1px 0 color-mix(in oklab, var(--hero-accent) 12%, transparent),
+        0 18px 44px -22px rgba(0, 0, 0, 0.75);
+}
+
+.gateway-card--archive::before {
+    background: var(--hero-accent);
+}
+
+.gateway-card--archive .gateway-index {
+    color: color-mix(in oklab, var(--hero-accent) 70%, transparent);
+}
+
+.gateway-card--archive .gateway-icon {
+    color: color-mix(in oklab, var(--hero-accent) 18%, transparent);
+}
+
+.gateway-card--archive .gateway-desc {
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.gateway-card--archive .gateway-cta {
+    color: var(--hero-accent);
+}
+
+.section-flag .flag-num {
+    color: var(--chrome-accent);
+}
+
+#archive-section .course-card--home:hover {
+    border-color: color-mix(in oklab, var(--chrome-accent) 55%, var(--border-color));
+}
+
+#archive-section .course-card--home .card-index {
+    color: var(--chrome-accent);
+}
+
+/* ===================================================
+   7. FOOTER — SAME INK AS THE HERO
+   =================================================== */
+
+.footer,
+[data-theme="dark"] .footer {
+    background:
+        radial-gradient(80% 120% at 50% 0%, color-mix(in oklab, var(--hero-accent) 7%, transparent) 0%, transparent 60%),
+        #070609;
+    border-top-color: color-mix(in oklab, var(--hero-accent) 24%, transparent);
+}
+
+.footer-masthead {
+    color: rgba(244, 241, 234, 0.62);
+}
+
+.footer-flag,
+.footer .footer-logo i,
+.footer .footer-links-section a:hover,
+.footer .author-link {
+    color: var(--hero-accent);
+}
+
+.footer-masthead-rule {
+    background: color-mix(in oklab, var(--hero-accent) 36%, transparent);
+}
+
+.footer-masthead-jp {
+    color: color-mix(in oklab, var(--hero-accent) 66%, transparent);
+}
+
+.footer-seal {
+    border-color: color-mix(in oklab, var(--hero-accent) 38%, transparent);
+    color: var(--hero-accent);
+}
+
+.footer .footer-tagline {
+    color: rgba(244, 241, 234, 0.56);
+}
+
+.footer-note {
+    color: rgba(244, 241, 234, 0.62);
+}
+
+.footer .footer-links-section h3 {
+    color: rgba(244, 241, 234, 0.66);
+}
+
+.footer .footer-links-section a {
+    color: rgba(244, 241, 234, 0.58);
+}
+
+.footer .footer-bottom p {
+    color: rgba(244, 241, 234, 0.62);
+}
+
+.footer .footer-bottom strong {
+    color: rgba(244, 241, 234, 0.74);
+}
+
+/* ===================================================
+   8. EDITORIAL PAGES — COURSES, LABS, ADMIN, LOGIN
+   =================================================== */
+
+html:not([data-zanpakuto]) :is(#page-courses, #page-labs, #page-admin, .admin-dialog-overlay, .admin-login-page) {
+    --c-bg: #f2ebdc;
+    --c-surface: #fffdf8;
+    --c-surface-2: #e9dfcb;
+    --c-ink: #191510;
+    --c-muted: #564e3f;
+    --c-line: rgba(25, 21, 16, 0.14);
+    --c-line-strong: color-mix(in oklab, var(--text-tertiary) 80%, var(--border-color));
+    --c-gold: #6e4f14;
+    --c-gold-rgb: 110, 79, 20;
+    --c-accent: #6e4f14;
+}
+
+html[data-theme="dark"]:not([data-zanpakuto]) :is(#page-courses, #page-labs, #page-admin, .admin-dialog-overlay, .admin-login-page) {
+    --c-bg: #0a0a0f;
+    --c-surface: #101017;
+    --c-surface-2: #15141b;
+    --c-ink: #f4efe3;
+    --c-muted: #bdb4a4;
+    --c-line: rgba(244, 239, 227, 0.16);
+    --c-line-strong: color-mix(in oklab, var(--text-tertiary) 80%, var(--border-color));
+    --c-gold: #e7cd93;
+    --c-gold-rgb: 231, 205, 147;
+    --c-accent: #e7cd93;
+}
+
+html[data-zanpakuto] :is(#page-courses, #page-labs, #page-admin, .admin-dialog-overlay, .admin-login-page) {
+    --c-bg: var(--bg-primary);
+    --c-surface: var(--bg-card);
+    --c-surface-2: var(--bg-secondary);
+    --c-ink: var(--text-primary);
+    --c-muted: var(--text-secondary);
+    --c-line: var(--border-color);
+    --c-line-strong: color-mix(in oklab, var(--text-tertiary) 80%, var(--border-color));
+    --c-gold: var(--chrome-accent);
+    --c-gold-rgb: var(--chrome-accent-rgb);
+    --c-accent: var(--chrome-accent);
+}
+
+#page-courses,
+#page-labs,
+#page-admin {
+    color: var(--c-ink);
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--c-gold) 6%, var(--c-bg)) 0%, var(--c-bg) 380px);
+}
+
+#page-courses .courses-search,
+#page-courses .courses-sort,
+:is(#page-courses, #page-labs) .course-card--archive,
+#page-admin .admin-panel,
+#page-admin .admin-card {
+    border-color: var(--c-line);
+}
+
+#page-courses .courses-search:focus-within,
+#page-courses .courses-sort:focus-within {
+    border-color: color-mix(in oklab, var(--c-gold) 72%, var(--c-line));
+}
+
+/* Form controls need a boundary that reads at a glance (WCAG 1.4.11). The
+   subtle hairline is kept for decorative rules, while inputs and search
+   fields get the darker control line. Placeholders follow the muted ink so
+   they stay legible in both modes. */
+:is(#page-courses, #page-labs, #page-admin, .admin-dialog-overlay, .admin-login-page) :is(.form-input, .courses-search, .courses-sort) {
+    border-color: var(--c-line-strong);
+}
+
+:is(#page-courses, #page-labs, #page-admin, .admin-dialog-overlay, .admin-login-page) :is(input, textarea)::placeholder {
+    color: var(--c-muted);
+    opacity: 1;
+}
+
+:is(#page-courses, #page-labs) .course-card--archive:hover {
+    border-color: color-mix(in oklab, var(--c-gold) 55%, var(--c-line));
+    box-shadow: 0 14px 32px color-mix(in oklab, var(--c-ink) 12%, transparent);
+}
+
+/* Labs carried a lone emerald accent; align it with the theme chrome so the
+   masthead rule, bench hover and action arrows belong to the same family.
+   The token lives on `.labs-workspace`, so it must be overridden there. */
+.page-labs .labs-workspace {
+    --lab-accent: var(--chrome-accent);
+}
+
+/* The masthead rule faded into a hardcoded emerald; fade into the accent
+   instead so a theme change does not leave a green tail behind. */
+.page-labs .labs-masthead-main::before {
+    background: linear-gradient(
+        to bottom,
+        var(--lab-accent),
+        color-mix(in oklab, var(--lab-accent) 12%, transparent)
+    );
+}
+
+/* ===================================================
+   9. CALENDAR — SAME PAPER AS THE OTHER PAGES
+   =================================================== */
+
+#page-calendar {
+    --cal-accent: var(--chrome-accent);
+    --cal-accent-soft: color-mix(in oklab, var(--chrome-accent) 12%, transparent);
+    --cal-accent-line: color-mix(in oklab, var(--chrome-accent) 45%, var(--border-color));
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--chrome-accent) 4%, var(--bg-secondary)) 0%, var(--bg-secondary) 420px);
+}
+
+[data-theme="dark"] #page-calendar {
+    --cal-accent-soft: color-mix(in oklab, var(--chrome-accent) 16%, transparent);
+}
+
+/* ===================================================
+   10. BUTTONS, FOCUS & INTERACTION STATES
+   =================================================== */
+
+.btn-primary {
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 92%, #ffffff) 0%,
+        var(--c-gold, var(--chrome-accent)) 55%,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 85%, #000000) 100%
+    );
+    color: #fffdf8;
+    border-color: color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 70%, #000000);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 6px 18px color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 28%, transparent);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 84%, #ffffff) 0%,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 94%, #000000) 55%,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 76%, #000000) 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 10px 26px color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 36%, transparent);
+}
+
+[data-theme="dark"] .btn-primary {
+    color: #0b0a0d;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 88%, #ffffff) 0%,
+        var(--c-gold, var(--chrome-accent)) 55%,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 88%, #000000) 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 6px 20px color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 22%, transparent);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 76%, #ffffff) 0%,
+        color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 96%, #ffffff) 55%,
+        var(--c-gold, var(--chrome-accent)) 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 10px 28px color-mix(in oklab, var(--c-gold, var(--chrome-accent)) 30%, transparent);
+}
+
+/* cp9 pins signature gradients on Tensa Zangetsu, Hogyoku and Blood Moon with
+   `!important`. Keep the identities but lift the dark variants so the label
+   clears WCAG AA at the darkest stop of the gradient:
+   Tensa's #dc2626 end failed with near-black text, and Hogyoku's crimson end
+   failed behind the same dark label. The blood moon CTA keeps its vivid red
+   and switches to ink text instead of white. */
+html[data-theme="dark"][data-zanpakuto="tensa-zangetsu"] .btn-primary {
+    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
+    color: #180404 !important;
+}
+
+html[data-theme="dark"][data-zanpakuto="hogyoku"] .btn-primary {
+    background: linear-gradient(135deg, #9333ea 0%, #be123c 100%) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"][data-zanpakuto="tensa-zangetsu"][data-blood-moon="true"] .btn-primary {
+    background: #ff1e27 !important;
+    color: #170305 !important;
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-outline:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+    transform: none;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible,
+.theme-toggle:focus-visible,
+.mobile-link:focus-visible,
+.gateway-card:focus-visible,
+.page-home .hero-cta:focus-visible,
+.page-home .hero-secondary:focus-visible,
+.page-home .course-card:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+.gateway-card--archive:focus-visible {
+    outline-color: var(--hero-accent);
+}
+
+/* ===================================================
+   11. GLASS & GLOW CARDS — LIGHT MODE SAFETY
+   =================================================== */
+
+[data-theme="light"][data-cards="glass"] .course-card,
+[data-theme="light"][data-cards="glass"] .about-card,
+[data-theme="light"][data-cards="glass"] .curriculum-card,
+[data-theme="light"][data-cards="glass"] .file-item,
+[data-theme="light"][data-cards="glass"] .event-card {
+    background:
+        linear-gradient(
+            155deg,
+            rgba(255, 255, 255, 0.55) 0%,
+            rgba(255, 255, 255, 0.16) 42%,
+            rgba(255, 255, 255, 0.4) 100%
+        ),
+        color-mix(in oklab, var(--bg-card) 78%, transparent);
+    border-color: color-mix(in oklab, var(--chrome-accent) 18%, var(--border-color));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 10px 28px rgba(40, 32, 18, 0.1);
+}
+
+[data-theme="light"][data-cards="glass"] .course-card:hover,
+[data-theme="light"][data-cards="glass"] .about-card:hover,
+[data-theme="light"][data-cards="glass"] .curriculum-card:hover,
+[data-theme="light"][data-cards="glass"] .file-item:hover,
+[data-theme="light"][data-cards="glass"] .event-card:hover {
+    border-color: color-mix(in oklab, var(--chrome-accent) 38%, var(--border-color));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.82),
+        0 16px 36px rgba(40, 32, 18, 0.14),
+        0 0 0 1px color-mix(in oklab, var(--chrome-accent) 14%, transparent);
+}
+
+html[data-cards="glow"] .course-card:hover,
+html[data-cards="glow"] .about-card:hover,
+html[data-cards="glow"] .curriculum-card:hover,
+html[data-cards="glow"] .file-item:hover,
+html[data-cards="glow"] .event-card:hover {
+    border-color: color-mix(in oklab, var(--chrome-accent) 45%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--chrome-accent) 22%, transparent),
+        0 12px 38px color-mix(in oklab, var(--chrome-accent) 16%, transparent),
+        var(--shadow-card-hover);
+}
+
+/* ===================================================
+   12. BLOOD MOON AMBIENT
+   =================================================== */
+
+#blood-rain-aura {
+    background:
+        radial-gradient(
+            ellipse at 50% 118%,
+            color-mix(in oklab, #ff1e27 30%, transparent),
+            color-mix(in oklab, #ff1e27 7%, transparent) 42%,
+            transparent 68%
+        );
+}
+
+/* ===================================================
+   13. GLOBAL THEME OWNERSHIP - FLOATING DOCK
+   =================================================== */
+
+/* The dock keeps its dark glass because its popovers are drawn for it,
+   but its accent, ring and glow now come from the active theme's
+   always-light hero tint. The signature THEME_ACCENTS stay in place for
+   particles, cursors and ambient effects; they no longer own the dock.
+   `html[data-theme]` matches the specificity of the legacy per-theme
+   dock rules and wins by load order. Blood Moon keeps its more specific
+   crimson override, which is already part of its identity. */
+html[data-theme] #dock-shell {
+    --dock-accent: var(--hero-accent);
+    --dock-accent-rgb: var(--chrome-accent-rgb);
+    --dock-glow: color-mix(in oklab, var(--hero-accent) 32%, transparent);
+    --dock-border: color-mix(in oklab, var(--hero-accent) 38%, transparent);
+    --dock-surface: color-mix(in oklab, #0a090c 90%, var(--chrome-accent));
+}
+
+html[data-theme] .dock-toggle-btn {
+    background:
+        radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--dock-accent) 20%, transparent), transparent 62%),
+        var(--dock-surface);
+}
+
+html[data-theme] #dock-shell.dock-open .dock-toggle-btn {
+    border-color: color-mix(in oklab, var(--dock-accent) 58%, transparent);
+    background:
+        radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--dock-accent) 30%, transparent), transparent 64%),
+        var(--dock-surface);
+}
+
+html[data-theme] .dock-toggle-pulse {
+    border-color: color-mix(in oklab, var(--dock-accent) 30%, transparent);
+}
+
+/* The default swatch still advertised the pre-art-direction azure/violet
+   palette. It represents the Ink & Brass theme, so show that champagne
+   ramp instead. The other swatches already mirror their themes. */
+html[data-theme] .swatch-default {
+    background: linear-gradient(135deg, #f8e7bd 0%, #e7cd93 38%, #6e4f14 100%);
+}
+
+/* ===================================================
+   14. FEATURE-LEVEL THEME INTEGRATION
+   =================================================== */
+
+/* Category A (brand/decorative): these Home accents used the legacy azure
+   palette or the runtime signature accent. They carry no meaning, so they
+   follow the active theme's chrome instead. Category B/C colours (lab
+   badges, event categories, subject identities, status dots) are left
+   untouched on purpose. */
+html[data-theme] :is(
+    .course-type-badge.theory,
+    .courses-group-badge.theory,
+    .section-aside-link,
+    .section-aside-link i
+) {
+    color: var(--chrome-accent);
+}
+
+html[data-theme] #about-section .about-card-icon,
+html[data-theme] #curriculum-section .curriculum-link,
+html[data-theme] #curriculum-section .curriculum-link i,
+html[data-theme] #curriculum-section .curriculum-code {
+    color: var(--chrome-accent);
+}
+
+html[data-theme] :is(.course-type-badge.theory, .courses-group-badge.theory, .curriculum-code) {
+    background: color-mix(in oklab, var(--chrome-accent) 12%, transparent);
+    border-color: color-mix(in oklab, var(--chrome-accent) 24%, transparent);
+}
+
+html[data-theme] #archive-section .course-card--home .card-meta-item i {
+    color: var(--chrome-accent);
+}
+
+/* Badge glyphs inherited the old azure while their labels were theme-owned
+   (or semantic green for labs). Let the glyph follow its own badge. */
+html[data-theme] .course-type-badge i,
+html[data-theme] .courses-group-badge i,
+html[data-theme] #archive-section .course-card--home .course-type-badge i {
+    color: inherit;
+}
+
+/* The back-to-top control is another floating chrome element. Keep its dark
+   glass for legibility, but take the ring, glow and glyph from the theme. */
+html[data-theme] .back-to-top {
+    border-color: color-mix(in oklab, var(--hero-accent) 45%, transparent);
+    background: color-mix(in oklab, #0a090c 90%, var(--chrome-accent));
+    color: color-mix(in oklab, var(--hero-accent) 78%, #ffffff);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        0 0 16px color-mix(in oklab, var(--hero-accent) 14%, transparent);
+}
+
+html[data-theme] .back-to-top:hover {
+    border-color: color-mix(in oklab, var(--hero-accent) 80%, transparent);
+    box-shadow:
+        0 0 20px color-mix(in oklab, var(--hero-accent) 26%, transparent),
+        0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Focus rings are part of the theme contract too. The generic legacy rule
+   used the runtime signature accent; dark surfaces (hero, footer, archive
+   panel) need the always-light hero tint instead of the chrome accent. */
+html[data-theme] :is(a, button, summary, select, input, textarea):focus-visible {
+    outline-color: var(--focus-ring);
+}
+
+html[data-theme] :is(.hero, .footer, .gateway-card--archive) :is(a, button, summary, select, input, textarea):focus-visible {
+    outline-color: var(--hero-accent);
+}

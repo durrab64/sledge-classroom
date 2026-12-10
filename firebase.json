@@ -17,7 +17,8 @@
       "FIREBASE_SETUP_GUIDE.md",
       "chrome-extension/**",
       "tests/**",
-      "docs/**"
+      "docs/**",
+      "worker/**"
     ],
     "headers": [
       {

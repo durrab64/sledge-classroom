@@ -154,6 +154,16 @@
     }
     </script>
 
+    <!-- Canonical hostname guard: prevent the trailing-dot Firebase host from
+         being used for API/CORS requests. -->
+    <script>
+    (function () {
+        if (location.hostname === 'sledge-classroom.web.app.') {
+            location.replace('https://sledge-classroom.web.app' + location.pathname + location.search + location.hash);
+        }
+    })();
+    </script>
+
     <!-- Google Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1571,7 +1581,7 @@
     <script src="firebase-config.js?v=6"></script>
     <script src="admin-auth.js?v=1"></script>
     <script src="reader-description.js?v=1"></script>
-    <script src="app.js?v=29"></script>
+    <script src="app.js?v=31"></script>
 
     <!-- ===== NOW PLAYING WIDGET ===== -->
     <script src="now-playing-widget.js?v=4"></script>

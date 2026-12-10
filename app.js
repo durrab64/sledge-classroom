@@ -2807,6 +2807,80 @@ function clearUploadFormError() {
     if (urlInput) urlInput.removeAttribute('aria-invalid');
 }
 
+const ALLOWED_RESOURCE_TYPES = ['pdf', 'ppt', 'doc', 'sheet', 'code', 'zip', 'link'];
+
+async function updateResourceMetadata(courseId, category, resourceId, approved, original) {
+    if (!isAdmin || !courseId || !category || !resourceId || !approved || typeof approved !== 'object') {
+        return { ok: false, error: 'Invalid update request.' };
+    }
+
+    const allowedFields = ['name', 'description', 'type'];
+    const patch = {};
+    for (const field of allowedFields) {
+        if (Object.prototype.hasOwnProperty.call(approved, field)) {
+            patch[field] = approved[field];
+        }
+    }
+    if (Object.keys(patch).length === 0) {
+        return { ok: false, error: 'No approved changes to save.' };
+    }
+    if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim() || patch.name.length > 120)) {
+        return { ok: false, error: 'Invalid title.' };
+    }
+    if (patch.description !== undefined && (typeof patch.description !== 'string' || patch.description.length > 280)) {
+        return { ok: false, error: 'Invalid description.' };
+    }
+    if (patch.type !== undefined && !ALLOWED_RESOURCE_TYPES.includes(patch.type)) {
+        return { ok: false, error: 'Invalid resource type.' };
+    }
+    if (patch.name) patch.name = patch.name.trim();
+
+    const docRef = db.collection('courses').doc(courseId).collection(category).doc(resourceId);
+    const originalName = (original && original.name ? original.name : '').trim();
+    const originalDescription = (original && original.description ? original.description : '').trim();
+    const originalType = (original && original.type ? original.type : '').trim();
+
+    try {
+        await db.runTransaction(async (transaction) => {
+            const snapshot = await transaction.get(docRef);
+            if (!snapshot.exists) {
+                throw new Error('missing-document');
+            }
+            const current = snapshot.data() || {};
+            const currentName = (current.name || '').trim();
+            const currentDescription = (current.description || '').trim();
+            const currentType = (current.type || '').trim();
+            if (currentName !== originalName || currentDescription !== originalDescription || currentType !== originalType) {
+                throw new Error('stale-document');
+            }
+            transaction.update(docRef, patch);
+        });
+    } catch (error) {
+        if (error && error.message === 'missing-document') return { ok: false, error: 'Resource no longer exists.' };
+        if (error && error.message === 'stale-document') return { ok: false, error: 'Resource changed since analysis. Please analyze again.' };
+        return { ok: false, error: 'Could not save metadata.' };
+    }
+
+    try {
+        const savedSnapshot = await docRef.get();
+        if (!savedSnapshot.exists) return { ok: false, error: 'Resource no longer exists.' };
+        const saved = savedSnapshot.data() || {};
+        for (const field of Object.keys(patch)) {
+            if (saved[field] !== patch[field]) {
+                return { ok: false, error: 'Saved metadata could not be verified.' };
+            }
+        }
+        if ((saved.url || '') !== (original && original.url || '') ||
+            (saved.previewURL || '') !== (original && original.previewURL || '') ||
+            (saved.downloadURL || '') !== (original && original.downloadURL || '') ||
+            (saved.date || '') !== (original && original.date || '')) {
+            return { ok: false, error: 'Unrelated resource fields changed during save.' };
+        }
+        return { ok: true };
+    } catch (error) {
+        return { ok: false, error: 'Saved metadata could not be verified.' };
+    }
+}
 function initUploadModal() {
     document.getElementById('upload-cancel-btn').addEventListener('click', closeUploadModal);
     document.getElementById('upload-modal-close').addEventListener('click', closeUploadModal);
@@ -6368,3 +6442,6 @@ function initTensaMoon() {
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-zanpakuto'] });
 }
+
+
+
