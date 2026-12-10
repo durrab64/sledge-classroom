@@ -3843,44 +3843,12 @@ html[data-animation="off"] .event-card--transmission {
    shared nav/footer and the theme palettes stay intact.
    =================================================== */
 
-html:not([data-zanpakuto]) :is(#page-courses, #page-labs) {
-    --c-bg: #f6f0e3;
-    --c-surface: #fdfaf3;
-    --c-surface-2: #efe7d6;
-    --c-ink: #17140f;
-    --c-muted: #5f5647;
-    --c-line: rgba(23, 20, 15, 0.16);
-    --c-gold: #8b6a24;
-    --c-gold-rgb: 139, 106, 36;
-    --c-accent: #8b6a24;
-}
-
-html[data-theme="dark"]:not([data-zanpakuto]) :is(#page-courses, #page-labs) {
-    --c-bg: #070708;
-    --c-surface: #0d0d10;
-    --c-surface-2: #121216;
-    --c-ink: #f2ede1;
-    --c-muted: #a89f8c;
-    --c-line: rgba(242, 237, 225, 0.16);
-    --c-gold: #d7b35f;
-    --c-gold-rgb: 215, 179, 95;
-    --c-accent: #d7b35f;
-}
-
-html[data-zanpakuto] :is(#page-courses, #page-labs) {
-    --c-bg: var(--bg-primary);
-    --c-surface: var(--bg-card);
-    --c-surface-2: var(--bg-secondary);
-    --c-ink: var(--text-primary);
-    --c-muted: var(--text-secondary);
-    --c-line: var(--border-color);
-    --c-gold: var(--accent-color);
-    --c-gold: color-mix(in srgb, var(--accent-color) 58%, #241a0b);
-    --c-accent: var(--accent-color);
-}
+/* Editorial --c-* tokens for Courses/Labs are owned by
+   color-intelligence-2026.css (section 8), which covers these scopes. The
+   dark-theme --c-gold exception below still wins by specificity and is kept
+   intentionally; --c-gold behavior must not change. */
 
 html[data-theme="dark"][data-zanpakuto] :is(#page-courses, #page-labs) {
-    --c-gold: var(--accent-color);
     --c-gold: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
 }
 
