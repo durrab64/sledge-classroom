@@ -52,9 +52,25 @@ describe('legacyHashToRoute', () => {
     );
   });
 
+  it('maps legacy Final Prep hashes to the lazy dossier routes', () => {
+    expect(legacyHashToRoute('#final-prep')).toBe('#/final-prep');
+    expect(legacyHashToRoute('#FINAL-PREP')).toBe('#/final-prep');
+    expect(legacyHashToRoute('#final-prep/')).toBe('#/final-prep');
+    expect(legacyHashToRoute('#final-prep/os')).toBe('#/final-prep/os');
+    expect(legacyHashToRoute('#final-prep/OS')).toBe('#/final-prep/os');
+    expect(legacyHashToRoute('#final-prep/web%20lab')).toBe(
+      '#/final-prep/web%20lab',
+    );
+    // Only landing and one course segment are valid Final Prep routes.
+    expect(legacyHashToRoute('#final-prep/os/lab')).toBeNull();
+    expect(legacyHashToRoute('#final-prep/a/b/c')).toBeNull();
+  });
+
   it('leaves modern hashes and unknown hashes alone', () => {
     expect(legacyHashToRoute('#/courses')).toBeNull();
     expect(legacyHashToRoute('#/courses/os?mode=lab')).toBeNull();
+    expect(legacyHashToRoute('#/final-prep')).toBeNull();
+    expect(legacyHashToRoute('#/final-prep/os')).toBeNull();
     expect(legacyHashToRoute('#something-else')).toBeNull();
   });
 

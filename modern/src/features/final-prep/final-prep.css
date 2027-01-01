@@ -1,0 +1,1484 @@
+/* ===================================================
+   FINAL PREP — EXAMINATION DOSSIER
+   ===================================================
+   Lazy-loaded feature stylesheet. Every colour below resolves through the
+   existing semantic tokens (surfaces, ink, chrome accent, hero accent, focus
+   ring), so Default light/dark, every Zanpakuto theme, Blood Moon, Void and a
+   custom accent inherit without a separate palette. No hex colours live here.
+   =================================================== */
+
+.page-final-prep {
+    --fp-hero-ink: color-mix(in oklab, white 92%, var(--hero-accent));
+    --fp-hero-muted: color-mix(in oklab, white 64%, transparent);
+    --fp-hero-faint: color-mix(in oklab, white 46%, transparent);
+    --fp-hero-line: color-mix(in oklab, var(--hero-accent) 24%, transparent);
+    --fp-hero-line-soft: color-mix(in oklab, white 13%, transparent);
+    --fp-radius: 4px;
+
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: max(120px, calc(env(safe-area-inset-bottom) + 96px));
+    color: var(--text-primary);
+    background:
+        linear-gradient(
+            180deg,
+            color-mix(in oklab, var(--chrome-accent) 5%, var(--bg-primary)) 0%,
+            var(--bg-primary) 420px
+        );
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.page-final-prep a,
+.page-final-prep button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.page-final-prep :is(a, button):focus-visible {
+    outline: 2px solid var(--focus-ring, var(--chrome-accent));
+    outline-offset: 3px;
+}
+
+/* ===================================================
+   SHARED SHELL
+   =================================================== */
+
+.fp-shell {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-left: clamp(16px, 4vw, 24px);
+    padding-right: clamp(16px, 4vw, 24px);
+}
+
+.fp-body {
+    padding-top: clamp(34px, 4.8vw, 58px);
+}
+
+.fp-shell.fp-body--course {
+    max-width: 1200px;
+}
+
+/* ===================================================
+   HERO / MASTHEAD
+   =================================================== */
+
+.fp-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--fp-hero-ink);
+    background:
+        radial-gradient(
+            115% 90% at 86% 0%,
+            color-mix(in oklab, var(--hero-glow-a) 26%, transparent) 0%,
+            transparent 56%
+        ),
+        radial-gradient(
+            82% 82% at 6% 100%,
+            color-mix(in oklab, var(--hero-glow-b) 32%, transparent) 0%,
+            transparent 62%
+        ),
+        var(--bg-hero);
+    border-bottom: 1px solid var(--fp-hero-line);
+}
+
+.fp-hero-atmosphere {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fp-hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(
+            color-mix(in oklab, white 4%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            color-mix(in oklab, white 4%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 76px 76px;
+    -webkit-mask-image: radial-gradient(
+        ellipse 84% 78% at 70% 36%,
+        black 0%,
+        transparent 74%
+    );
+    mask-image: radial-gradient(
+        ellipse 84% 78% at 70% 36%,
+        black 0%,
+        transparent 74%
+    );
+}
+
+.fp-hero-watermark {
+    position: absolute;
+    right: clamp(-24px, 2vw, 44px);
+    bottom: -14%;
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+    font-size: clamp(128px, 25vw, 360px);
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--hero-accent) 7%, transparent);
+    user-select: none;
+}
+
+.fp-hero-watermark--icon {
+    right: clamp(-16px, 3vw, 60px);
+    bottom: -22%;
+    font-family: inherit;
+    font-size: clamp(180px, 26vw, 360px);
+    line-height: 1;
+    letter-spacing: 0;
+}
+
+.fp-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(46px, 6.4vw, 80px);
+    padding-bottom: clamp(40px, 5.4vw, 64px);
+}
+
+.fp-hero--compact .fp-hero-inner,
+.fp-hero--course .fp-hero-inner {
+    padding-top: clamp(24px, 3.4vw, 38px);
+    padding-bottom: clamp(32px, 4.4vw, 50px);
+}
+
+.fp-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--fp-hero-muted);
+}
+
+.fp-eyebrow-chapter {
+    color: var(--hero-accent);
+    letter-spacing: 0.16em;
+}
+
+.fp-eyebrow-rule {
+    width: 34px;
+    height: 1px;
+    flex: 0 0 auto;
+    background: color-mix(in oklab, var(--hero-accent) 48%, transparent);
+}
+
+.fp-hero-title {
+    margin: 0;
+    max-width: 16ch;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(2.85rem, 8.4vw, 5.8rem);
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--fp-hero-ink);
+    text-wrap: balance;
+}
+
+.fp-hero-title-accent {
+    color: var(--hero-accent);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .fp-hero-title-accent {
+        background: linear-gradient(
+            180deg,
+            var(--hero-accent-strong) 0%,
+            var(--hero-accent) 62%,
+            var(--hero-accent) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+.fp-hero-title--course {
+    max-width: 22ch;
+    font-size: clamp(2.2rem, 7.4vw, 4.7rem);
+    line-height: 0.92;
+    overflow-wrap: break-word;
+}
+
+.fp-hero-tagline {
+    margin: 20px 0 0;
+    max-width: 52ch;
+    font-size: clamp(1.06rem, 1.7vw, 1.32rem);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--fp-hero-ink);
+}
+
+.fp-hero-tagline--course {
+    margin-top: 12px;
+    max-width: 60ch;
+    font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--fp-hero-muted);
+}
+
+.fp-hero-lede {
+    margin: 14px 0 0;
+    max-width: 64ch;
+    font-size: 0.92rem;
+    line-height: 1.68;
+    color: var(--fp-hero-muted);
+}
+
+.fp-hero-stats {
+    display: flex;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: 100%;
+    margin: clamp(26px, 3.8vw, 42px) 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--fp-hero-line-soft);
+}
+
+.fp-stat {
+    padding: 0 clamp(18px, 2.8vw, 34px);
+    border-left: 1px solid var(--fp-hero-line-soft);
+}
+
+.fp-stat:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.fp-stat dt {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fp-hero-faint);
+}
+
+.fp-stat dd {
+    margin: 6px 0 0;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: color-mix(in oklab, var(--hero-accent) 22%, var(--fp-hero-ink));
+    font-variant-numeric: tabular-nums;
+}
+
+.fp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0 0 10px;
+    padding: 0 2px;
+    color: var(--fp-hero-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 160ms ease, gap 160ms ease;
+}
+
+.fp-back i {
+    font-size: 0.66rem;
+}
+
+.fp-back:hover {
+    gap: 14px;
+    color: var(--hero-accent);
+}
+
+.fp-course-hero-row {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 2.2vw, 26px);
+}
+
+.fp-course-hero-copy {
+    min-width: 0;
+}
+
+.fp-course-crest {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(46px, 5.6vw, 68px);
+    height: clamp(46px, 5.6vw, 68px);
+    margin-top: 3px;
+    border: 1px solid
+        color-mix(
+            in oklab,
+            var(--fp-course-accent, var(--hero-accent)) 58%,
+            var(--hero-accent)
+        );
+    border-radius: var(--fp-radius);
+    background: color-mix(
+        in oklab,
+        var(--fp-course-accent, var(--hero-accent)) 20%,
+        transparent
+    );
+    color: color-mix(
+        in oklab,
+        var(--fp-course-accent, var(--hero-accent)) 52%,
+        white
+    );
+    font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, white 16%, transparent);
+}
+
+html[data-theme] .page-final-prep .fp-hero a:focus-visible,
+html[data-theme] .page-final-prep .fp-hero button:focus-visible {
+    outline-color: var(--hero-accent);
+}
+
+/* ===================================================
+   SECTION HEADINGS
+   =================================================== */
+
+.fp-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.fp-section-kicker {
+    margin: 0 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--chrome-accent);
+}
+
+.fp-section-title {
+    margin: 0;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.95rem, 3.3vw, 2.7rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.fp-section-note {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+/* ===================================================
+   LANDING — COURSE DOSSIER DIRECTORY
+   =================================================== */
+
+.fp-course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    gap: 16px;
+}
+
+.fp-course-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+    padding: 20px 22px 18px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fp-radius);
+    background:
+        radial-gradient(
+            120% 90% at 100% 0%,
+            color-mix(
+                in oklab,
+                var(--fp-course-accent, var(--chrome-accent)) 8%,
+                transparent
+            ) 0%,
+            transparent 55%
+        ),
+        var(--bg-card);
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        border-color 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.fp-course-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--fp-course-accent, var(--chrome-accent));
+    opacity: 0.72;
+    transform: scaleX(0.22);
+    transform-origin: left;
+    transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.fp-course-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--chrome-accent) 52%, var(--border-color));
+    box-shadow: var(--shadow-md);
+}
+
+.fp-course-card:hover::before,
+.fp-course-card:focus-visible::before {
+    transform: scaleX(1);
+    opacity: 1;
+}
+
+.fp-course-card:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--chrome-accent));
+    outline-offset: 3px;
+}
+
+.fp-course-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.fp-course-index {
+    color: var(--text-secondary);
+}
+
+.fp-course-code {
+    padding: 3px 8px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 26%, var(--border-color));
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--chrome-accent) 7%, transparent);
+    color: var(--chrome-accent);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+}
+
+.fp-course-card-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    min-width: 0;
+}
+
+.fp-course-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid
+        color-mix(
+            in oklab,
+            var(--fp-course-accent, var(--chrome-accent)) 32%,
+            var(--border-color)
+        );
+    border-radius: var(--fp-radius);
+    background: color-mix(
+        in oklab,
+        var(--fp-course-accent, var(--chrome-accent)) 10%,
+        transparent
+    );
+    color: color-mix(
+        in oklab,
+        var(--fp-course-accent, var(--chrome-accent)) 58%,
+        var(--text-primary)
+    );
+    font-size: 1rem;
+}
+
+.fp-course-name {
+    margin: 0;
+    min-width: 0;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.5rem, 2.1vw, 1.78rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+}
+
+.fp-course-desc {
+    margin: 0 0 22px;
+    max-width: 48ch;
+    font-size: 0.83rem;
+    line-height: 1.58;
+    color: var(--text-secondary);
+}
+
+.fp-course-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.fp-course-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.fp-course-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+}
+
+.fp-course-status[data-has-resources='true'] {
+    color: var(--text-primary);
+}
+
+.fp-course-status[data-has-resources='true']::before {
+    background: var(--chrome-accent);
+}
+
+.fp-course-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--chrome-accent);
+    white-space: nowrap;
+}
+
+.fp-course-open > span {
+    display: inline-block;
+    transition: transform 180ms ease;
+}
+
+.fp-course-card:hover .fp-course-open > span {
+    transform: translateX(3px);
+}
+
+/* ===================================================
+   LANDING — SECTION REGISTER
+   =================================================== */
+
+.fp-register {
+    margin-top: clamp(44px, 6vw, 76px);
+}
+
+.fp-category-register {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.fp-register-row {
+    display: grid;
+    grid-template-columns: 42px 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 17px 4px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.fp-register-row:last-child {
+    border-bottom: 0;
+}
+
+.fp-register-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--chrome-accent);
+}
+
+.fp-register-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 24%, var(--border-color));
+    border-radius: var(--fp-radius);
+    background: color-mix(in oklab, var(--chrome-accent) 6%, transparent);
+    color: var(--chrome-accent);
+    font-size: 0.84rem;
+}
+
+.fp-register-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fp-register-title {
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 1.38rem;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.fp-register-desc {
+    max-width: 78ch;
+    font-size: 0.81rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.fp-register-tag {
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.52rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.fp-register-note,
+.fp-curation-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 18px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
+}
+
+.fp-register-note i,
+.fp-curation-note i {
+    flex: 0 0 auto;
+    margin-top: 0.24em;
+    color: var(--chrome-accent);
+    font-size: 0.72rem;
+}
+
+.fp-curation-note {
+    margin-top: clamp(26px, 3.4vw, 36px);
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* ===================================================
+   COURSE PAGE — EMPTY COURSE NOTICE
+   =================================================== */
+
+.fp-course-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin: 0 0 22px;
+    padding: 18px 20px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 28%, var(--border-color));
+    border-left: 2px solid var(--chrome-accent);
+    border-radius: var(--fp-radius);
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in oklab, var(--chrome-accent) 8%, var(--bg-card)) 0%,
+            var(--bg-card) 58%
+        );
+    box-shadow: var(--shadow-sm);
+}
+
+.fp-course-empty-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 30%, var(--border-color));
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--chrome-accent) 8%, transparent);
+    color: var(--chrome-accent);
+    font-size: 0.95rem;
+}
+
+.fp-course-empty-kicker {
+    margin: 0 0 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--chrome-accent);
+}
+
+.fp-course-empty-title {
+    margin: 0;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.38rem, 2.5vw, 1.8rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.025em;
+    color: var(--text-primary);
+}
+
+.fp-course-empty-copy {
+    margin: 6px 0 0;
+    max-width: 68ch;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* ===================================================
+   COURSE PAGE — SECTION JUMP NAVIGATION
+   =================================================== */
+
+.fp-section-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 clamp(26px, 3.8vw, 40px);
+}
+
+.fp-section-jump {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 66px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fp-radius);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        transform 160ms ease;
+}
+
+.fp-section-jump:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--chrome-accent) 52%, var(--border-color));
+    background: var(--bg-card-hover);
+}
+
+.fp-section-jump:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--chrome-accent));
+    outline-offset: 2px;
+}
+
+.fp-section-jump-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.fp-section-jump-index {
+    color: var(--chrome-accent);
+}
+
+.fp-section-jump-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.fp-section-jump-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 1.06rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.fp-section-jump-title i {
+    flex: 0 0 auto;
+    margin-top: 0.12em;
+    color: var(--chrome-accent);
+    font-size: 0.68rem;
+}
+
+/* ===================================================
+   COURSE PAGE — CATEGORY SECTIONS
+   =================================================== */
+
+.fp-sections {
+    display: flex;
+    flex-direction: column;
+}
+
+.fp-category {
+    padding: clamp(20px, 2.8vw, 28px) 0;
+    border-top: 1px solid var(--border-color);
+    scroll-margin-top: calc(var(--nav-height) + 18px);
+}
+
+.fp-category:first-child {
+    padding-top: 4px;
+    border-top: 0;
+}
+
+.fp-category:last-child {
+    padding-bottom: 4px;
+}
+
+.fp-category-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 24px;
+    margin-bottom: 16px;
+}
+
+.fp-category-head-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.fp-category-index {
+    flex: 0 0 auto;
+    padding-top: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    color: var(--chrome-accent);
+}
+
+.fp-category-head-main > div {
+    min-width: 0;
+}
+
+.fp-category-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.fp-category-title > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.fp-category-title > i {
+    flex: 0 0 auto;
+    color: var(--chrome-accent);
+    font-size: 0.78rem;
+}
+
+.fp-category-title:focus {
+    outline: 2px solid var(--focus-ring, var(--chrome-accent));
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.fp-category-desc {
+    margin: 8px 0 0;
+    max-width: 70ch;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.fp-category-count {
+    align-self: start;
+    padding: 4px 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.53rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* ---------- Empty category ---------- */
+
+.fp-category-empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fp-radius);
+    background: color-mix(in oklab, var(--bg-secondary) 52%, var(--bg-card));
+}
+
+.fp-category-empty i {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-card);
+    color: var(--chrome-accent);
+    font-size: 0.72rem;
+}
+
+.fp-category-empty p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+/* ---------- Configured resources ---------- */
+
+.fp-resource-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.fp-resource-item {
+    min-width: 0;
+}
+
+.fp-resource {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 15px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fp-radius);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background-color 160ms ease;
+}
+
+.fp-resource:hover {
+    border-color: color-mix(in oklab, var(--chrome-accent) 55%, var(--border-color));
+    background: var(--bg-card-hover);
+    box-shadow: var(--shadow-md);
+}
+
+.fp-resource:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--chrome-accent));
+    outline-offset: 2px;
+}
+
+.fp-resource-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 26%, var(--border-color));
+    border-radius: var(--fp-radius);
+    background: color-mix(in oklab, var(--chrome-accent) 7%, transparent);
+    color: var(--chrome-accent);
+    font-size: 0.94rem;
+}
+
+.fp-resource-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.fp-resource-title {
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.fp-resource-desc {
+    font-size: 0.8rem;
+    line-height: 1.56;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.fp-resource-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.52rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.fp-resource-badge {
+    padding: 2px 6px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 25%, var(--border-color));
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--chrome-accent) 6%, transparent);
+    color: var(--chrome-accent);
+}
+
+.fp-resource-source {
+    overflow-wrap: anywhere;
+}
+
+.fp-resource-action {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    align-self: center;
+    padding-left: 8px;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.4;
+}
+
+.fp-resource-open {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px;
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--chrome-accent);
+}
+
+.fp-resource-open i {
+    font-size: 0.62rem;
+}
+
+.fp-resource-external {
+    font-size: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+/* ===================================================
+   COURSE PAGE — UNKNOWN COURSE
+   =================================================== */
+
+.fp-unknown {
+    max-width: 720px;
+    padding: clamp(22px, 3.6vw, 36px);
+    border: 1px solid var(--border-color);
+    border-left: 2px solid var(--chrome-accent);
+    border-radius: var(--fp-radius);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.fp-unknown-kicker {
+    margin: 0 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--chrome-accent);
+}
+
+.fp-unknown-title {
+    margin: 0 0 12px;
+    font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+}
+
+.fp-unknown-copy {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.64;
+    color: var(--text-secondary);
+}
+
+.fp-unknown-request {
+    margin: 12px 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.fp-unknown-request code {
+    padding: 2px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: inherit;
+    text-transform: none;
+}
+
+.fp-unknown-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in oklab, var(--chrome-accent) 38%, var(--border-color));
+    border-radius: var(--fp-radius);
+    color: var(--chrome-accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.fp-unknown-link:hover {
+    border-color: var(--chrome-accent);
+    background: color-mix(in oklab, var(--chrome-accent) 9%, transparent);
+}
+
+.fp-unknown-link i {
+    font-size: 0.64rem;
+}
+
+/* ===================================================
+   RESPONSIVE
+   =================================================== */
+
+@media (max-width: 900px) {
+    .fp-section-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .fp-hero-title {
+        font-size: clamp(2.55rem, 11vw, 3.6rem);
+    }
+
+    .fp-hero-title--course {
+        font-size: clamp(2.1rem, 8.6vw, 3.1rem);
+    }
+
+    .fp-section-head {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .fp-course-card {
+        padding: 18px 18px 16px;
+    }
+
+    .fp-register-row {
+        grid-template-columns: 26px 34px minmax(0, 1fr);
+        align-items: start;
+        gap: 10px 12px;
+        padding: 15px 2px;
+    }
+
+    .fp-register-index {
+        padding-top: 5px;
+    }
+
+    .fp-register-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 0.78rem;
+    }
+
+    .fp-register-title {
+        font-size: 1.28rem;
+    }
+
+    .fp-register-tag {
+        display: none;
+    }
+
+    .fp-course-empty {
+        padding: 15px 14px;
+        gap: 12px;
+    }
+
+    .fp-course-empty-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 0.84rem;
+    }
+
+    .fp-category-head {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .fp-category-count {
+        justify-self: start;
+        margin-left: 34px;
+    }
+
+    .fp-resource {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .fp-resource-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 0.86rem;
+    }
+
+    .fp-resource-action {
+        flex: 1 0 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding: 10px 0 0;
+        border-top: 1px solid var(--border-color);
+        text-align: left;
+    }
+
+    .fp-resource-open {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 560px) {
+    .fp-section-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fp-section-jump:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .fp-section-jump {
+        min-height: 62px;
+        padding: 10px 11px;
+    }
+
+    .fp-hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .fp-stat {
+        padding: 0 10px;
+    }
+
+    .fp-stat dt {
+        letter-spacing: 0.12em;
+    }
+
+    .fp-stat dd {
+        font-size: clamp(1.55rem, 6vw, 1.85rem);
+    }
+}
+
+@media (max-width: 390px) {
+    .fp-eyebrow {
+        gap: 9px;
+        font-size: 0.58rem;
+        letter-spacing: 0.16em;
+    }
+
+    .fp-eyebrow-rule {
+        width: 24px;
+    }
+
+    .fp-hero-stats {
+        padding-top: 15px;
+    }
+
+    .fp-stat {
+        padding: 0 8px;
+    }
+
+    .fp-stat:first-child {
+        padding-left: 0;
+    }
+
+    .fp-category-head-main {
+        gap: 10px;
+    }
+
+    .fp-category-title {
+        font-size: 1.52rem;
+    }
+
+    .fp-category-count {
+        margin-left: 28px;
+    }
+
+    .fp-register-note,
+    .fp-curation-note {
+        font-size: 0.76rem;
+    }
+
+    .fp-course-card-foot {
+        font-size: 0.52rem;
+    }
+}
+
+/* ===================================================
+   MOTION, FORCED COLORS & PRINT SAFETY
+   =================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .page-final-prep,
+    .page-final-prep *,
+    .page-final-prep *::before,
+    .page-final-prep *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .fp-course-card:hover,
+    .fp-section-jump:hover,
+    .fp-back:hover,
+    .fp-course-card:hover .fp-course-open > span {
+        transform: none;
+    }
+}
+
+html[data-animation='off'] .page-final-prep,
+html[data-animation='off'] .page-final-prep *,
+html[data-animation='off'] .page-final-prep *::before,
+html[data-animation='off'] .page-final-prep *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (forced-colors: active) {
+    .fp-hero-title-accent {
+        background: none;
+        -webkit-background-clip: border-box;
+        background-clip: border-box;
+        color: CanvasText;
+    }
+
+    .fp-course-card,
+    .fp-resource,
+    .fp-section-jump,
+    .fp-course-empty,
+    .fp-category-empty,
+    .fp-unknown {
+        border-color: CanvasText;
+    }
+}

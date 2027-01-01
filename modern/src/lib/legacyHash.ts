@@ -35,6 +35,16 @@ export function legacyHashToRoute(hash: string): string | null {
   if (first === 'courses' || first === 'labs' || first === 'calendar') {
     return `#/${first}`;
   }
+  if (first === 'final-prep') {
+    if (parts.length === 1) return '#/final-prep';
+    if (parts.length === 2) {
+      const courseId = safeDecode(parts[1]).toLowerCase();
+      return courseId
+        ? `#/final-prep/${encodeURIComponent(courseId)}`
+        : '#/final-prep';
+    }
+    return null;
+  }
   // `#reader` was not a route in the legacy application; the reader was
   // always opened for a specific resource. Send the modern alias back to the
   // course catalogue rather than showing an empty placeholder.

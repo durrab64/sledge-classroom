@@ -66,6 +66,12 @@ const NAV_LINKS = [
     icon: 'fas fa-calendar-alt',
     end: false,
   },
+  {
+    to: '/final-prep',
+    label: 'Final Prep',
+    icon: 'fas fa-clipboard-check',
+    end: false,
+  },
 ] as const;
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
