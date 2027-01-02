@@ -32,8 +32,9 @@ import {
 } from 'firebase/firestore';
 import type {
   CourseId,
-  FileCategory,
   RepositoryResult,
+  ResourceCategory,
+  ResourceDestination,
   ResourceType,
 } from '@/types';
 import { repositoryFailure, repositorySuccess } from '@/types';
@@ -47,6 +48,17 @@ export interface ResourceCreateInput {
   type: ResourceType;
   description: string;
   date: string;
+  /**
+   * Additive destination marker. Omitted for ordinary course resources so
+   * their document payload stays identical to the legacy contract; set to
+   * `'final-prep'` for Final Prep uploads.
+   */
+  destination?: ResourceDestination;
+  /**
+   * Additive category id mirrored onto Final Prep documents (the subcollection
+   * path already carries it). Omitted for ordinary resources.
+   */
+  category?: ResourceCategory;
 }
 
 /** The metadata fields the legacy transaction is allowed to update. */
@@ -97,7 +109,7 @@ function messageOf(error: unknown): string {
 
 function resourcePath(
   courseId: CourseId,
-  category: FileCategory,
+  category: ResourceCategory,
   resourceId?: string,
 ): string {
   const base = `courses/${courseId}/${category}`;
@@ -118,24 +130,33 @@ export class AdminRepository {
    */
   async createResource(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     input: ResourceCreateInput,
   ): Promise<RepositoryResult<{ id: string }>> {
     if (!this.firestore) return notConfigured();
 
     try {
+      // Build the legacy payload first so ordinary resources remain
+      // byte-for-byte identical; Final Prep adds only additive fields.
+      const payload: Record<string, unknown> = {
+        name: input.name,
+        url: input.url,
+        previewURL: input.previewURL,
+        downloadURL: input.downloadURL,
+        type: input.type,
+        description: input.description,
+        date: input.date,
+        createdAt: serverTimestamp(),
+      };
+      if (input.destination !== undefined) {
+        payload.destination = input.destination;
+      }
+      if (input.category !== undefined) {
+        payload.category = input.category;
+      }
       const ref = await addDoc(
         collection(this.firestore, resourcePath(courseId, category)),
-        {
-          name: input.name,
-          url: input.url,
-          previewURL: input.previewURL,
-          downloadURL: input.downloadURL,
-          type: input.type,
-          description: input.description,
-          date: input.date,
-          createdAt: serverTimestamp(),
-        },
+        payload,
       );
       return repositorySuccess({ id: ref.id });
     } catch (error) {
@@ -151,7 +172,7 @@ export class AdminRepository {
    */
   async updateResourceMetadata(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     resourceId: string,
     patch: ResourceMetadataPatch,
     original: ResourceMetadataOriginal,
@@ -254,7 +275,7 @@ export class AdminRepository {
    */
   async deleteResource(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     resourceId: string,
   ): Promise<RepositoryResult<null>> {
     if (!this.firestore) return notConfigured();

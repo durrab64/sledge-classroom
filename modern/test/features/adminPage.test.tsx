@@ -713,6 +713,165 @@ describe('AdminPage calendar events', () => {
   });
 });
 
+describe('AdminPage Final Prep destination', () => {
+  const fpQuestion: ResourceFile = {
+    ...makeResource('fp-1', 'stats', 'lectures', {
+      name: 'Stats Final Question Bank',
+      description: 'Unit-wise questions',
+      type: 'pdf',
+      url: 'https://drive.google.com/file/d/FP1/view',
+      previewURL: 'https://drive.google.com/file/d/FP1/view?usp=sharing',
+      downloadURL: 'https://drive.google.com/uc?export=download&id=FP1',
+      date: 'Jan 2, 2027',
+    }),
+    // Final Prep documents live in a disjoint subcollection; the shared
+    // ResourceFile type keeps the legacy category union, so cast the id.
+    category: 'important-questions' as unknown as ResourceFile['category'],
+  };
+
+  async function switchToFinalPrep() {
+    fireEvent.change(screen.getByLabelText('Destination'), {
+      target: { value: 'final-prep' },
+    });
+    await waitFor(() =>
+      expect(screen.getByLabelText('Category')).toHaveValue(
+        'important-questions',
+      ),
+    );
+  }
+
+  it('browses Final Prep sections, identifies entries and loads the FP path', async () => {
+    const reader = createCourseReader([fpQuestion]);
+    renderPage(reader);
+
+    await screen.findByText('No resources in Lecture Slides');
+    await switchToFinalPrep();
+
+    expect(await screen.findByText('Stats Final Question Bank')).toBeInTheDocument();
+    expect(reader.listResources).toHaveBeenCalledWith(
+      'stats',
+      'important-questions',
+    );
+    // Panel badge and per-row pill identify the destination.
+    expect(screen.getAllByText(/Final Prep/).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Final Prep · Important Questions/),
+    ).toBeInTheDocument();
+
+    // Switching the section reloads that Final Prep subcollection.
+    fireEvent.change(screen.getByLabelText('Category'), {
+      target: { value: 'paper-scheme' },
+    });
+    await waitFor(() =>
+      expect(reader.listResources).toHaveBeenCalledWith('stats', 'paper-scheme'),
+    );
+    expect(
+      await screen.findByText('No resources in Paper Scheme'),
+    ).toBeInTheDocument();
+  });
+
+  it('creates a Final Prep resource with course/section pickers and additive fields', async () => {
+    const reader = createCourseReader([]);
+    const writer = createWriter();
+    renderPage(reader, writer);
+
+    await screen.findByText('No resources in Lecture Slides');
+    fireEvent.click(screen.getAllByRole('button', { name: /Add resource/i })[0]);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    // The dialog starts on the regular destination; switch to Final Prep.
+    fireEvent.click(screen.getByRole('radio', { name: /^Final Prep/ }));
+
+    const courseSelect = screen.getByLabelText('Final Prep course *');
+    const sectionSelect = screen.getByLabelText('Final Prep section *');
+    fireEvent.change(courseSelect, { target: { value: 'web' } });
+    fireEvent.change(sectionSelect, { target: { value: 'paper-scheme' } });
+
+    fireEvent.change(screen.getByLabelText('Resource title *'), {
+      target: { value: 'Web Engineering Paper Scheme 2027' },
+    });
+    fireEvent.change(screen.getByLabelText('Document / share link *'), {
+      target: { value: 'https://drive.google.com/file/d/FP2/view' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Save resource/i }));
+
+    await waitFor(() => expect(writer.createResource).toHaveBeenCalledTimes(1));
+    // Duplicate check is scoped to the chosen FP course/section.
+    expect(reader.listResources).toHaveBeenCalledWith('web', 'paper-scheme');
+    expect(writer.createResource).toHaveBeenCalledWith(
+      'web',
+      'paper-scheme',
+      expect.objectContaining({
+        name: 'Web Engineering Paper Scheme 2027',
+        url: 'https://drive.google.com/file/d/FP2/view',
+        destination: 'final-prep',
+        category: 'paper-scheme',
+      }),
+    );
+    expect(
+      await screen.findByText(/Resource added successfully/),
+    ).toBeInTheDocument();
+
+    // The toolbar follows the dialog's chosen destination/course/section.
+    expect(screen.getByLabelText('Destination')).toHaveValue('final-prep');
+    expect(screen.getByLabelText('Category')).toHaveValue('paper-scheme');
+  });
+
+  it('edits and deletes Final Prep entries through the same conventions', async () => {
+    const reader = createCourseReader([fpQuestion]);
+    const writer = createWriter();
+    renderPage(reader, writer);
+
+    await screen.findByText('No resources in Lecture Slides');
+    await switchToFinalPrep();
+    expect(await screen.findByText('Stats Final Question Bank')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Edit Stats Final Question Bank/ }),
+    );
+    fireEvent.change(screen.getByLabelText('Resource title *'), {
+      target: { value: 'Stats Final Bank (updated)' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save metadata/i }));
+    await waitFor(() =>
+      expect(writer.updateResourceMetadata).toHaveBeenCalledWith(
+        'stats',
+        'important-questions',
+        'fp-1',
+        expect.objectContaining({ name: 'Stats Final Bank (updated)' }),
+        expect.anything(),
+      ),
+    );
+    expect(await screen.findByText('Metadata saved successfully.')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Delete Stats Final Question Bank/ }),
+    );
+    const dialog = screen.getByRole('alertdialog');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: /Delete resource/i }),
+    );
+    await waitFor(() =>
+      expect(writer.deleteResource).toHaveBeenCalledWith(
+        'stats',
+        'important-questions',
+        'fp-1',
+      ),
+    );
+  });
+
+  it('keeps the regular destination form free of Final Prep pickers', async () => {
+    renderPage(createCourseReader([]));
+    await screen.findByText('No resources in Lecture Slides');
+    fireEvent.click(screen.getAllByRole('button', { name: /Add resource/i })[0]);
+
+    expect(screen.getByRole('radio', { name: /Regular Course Resources/ })).toBeChecked();
+    expect(screen.queryByLabelText('Final Prep course *')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Final Prep section *')).not.toBeInTheDocument();
+  });
+});
+
 // Type-only guard: the reader types are structurally compatible with the
 // shared fixtures used above.
 const _reader: AdminResourceReader = createCourseReader([]);

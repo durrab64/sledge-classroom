@@ -17,10 +17,19 @@ import {
 export interface FinalPrepPageProps {
   /** Optional override used by tests; defaults to the owner-maintained list. */
   resources?: readonly FinalPrepResource[];
+  /** True while the live Firestore read is in flight. */
+  loading?: boolean;
+  /** Read error message, when the live read failed. */
+  error?: string | null;
+  /** Retry callback for the error state. */
+  onRetry?: () => void;
 }
 
 export function FinalPrepPage({
   resources = FINAL_PREP_RESOURCES,
+  loading = false,
+  error = null,
+  onRetry,
 }: FinalPrepPageProps) {
   const dossiers = useMemo(
     () => buildFinalPrepDossiers(resources),
@@ -72,7 +81,9 @@ export function FinalPrepPage({
             </div>
             <div className="fp-stat">
               <dt>Materials</dt>
-              <dd>{pad2(totalMaterials)}</dd>
+              <dd aria-live="polite">
+                {loading ? '––' : pad2(totalMaterials)}
+              </dd>
             </div>
           </dl>
         </div>
@@ -96,7 +107,35 @@ export function FinalPrepPage({
             </p>
           </div>
 
-          <div className="fp-course-grid">
+          {error ? (
+            <div className="fp-status fp-status--error" role="alert">
+              <i className="fas fa-cloud-exclamation" aria-hidden="true" />
+              <div className="fp-status-copy">
+                <p className="fp-status-title">
+                  Final Prep materials could not be loaded
+                </p>
+                <p className="fp-status-message">{error}</p>
+              </div>
+              {onRetry ? (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm fp-status-retry"
+                  onClick={onRetry}
+                >
+                  <i className="fas fa-redo" aria-hidden="true" /> Retry
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {loading ? (
+            <p className="fp-status fp-status--loading" role="status">
+              <i className="fas fa-spinner fa-spin" aria-hidden="true" />
+              Checking the Final Prep archive…
+            </p>
+          ) : null}
+
+          <div className="fp-course-grid" aria-busy={loading}>
             {dossiers.map(({ course, resourceCount }, index) => (
               <Link
                 key={course.id}
@@ -123,12 +162,15 @@ export function FinalPrepPage({
                   <span
                     className="fp-course-status"
                     data-has-resources={resourceCount > 0 ? 'true' : 'false'}
+                    data-loading={loading ? 'true' : 'false'}
                   >
-                    {resourceCount > 0
-                      ? `${pad2(resourceCount)} ${
-                          resourceCount === 1 ? 'material' : 'materials'
-                        } filed`
-                      : 'Being organized'}
+                    {loading
+                      ? 'Checking…'
+                      : resourceCount > 0
+                        ? `${pad2(resourceCount)} ${
+                            resourceCount === 1 ? 'material' : 'materials'
+                          } filed`
+                        : 'Being organized'}
                   </span>
                   <span className="fp-course-open">
                     Open dossier <span aria-hidden="true">→</span>

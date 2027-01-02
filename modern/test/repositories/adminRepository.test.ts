@@ -115,6 +115,50 @@ describe('AdminRepository.createResource', () => {
     expect(result).toEqual({ data: { id: 'new-resource' }, error: null });
   });
 
+  it('writes Final Prep resources to the FP subcollection with additive markers', async () => {
+    (addDoc as any).mockResolvedValue({ id: 'fp-new' });
+
+    const fpInput: ResourceCreateInput = {
+      ...input,
+      destination: 'final-prep',
+      category: 'paper-scheme',
+    };
+    const result = await makeRepo().createResource('os', 'paper-scheme', fpInput);
+
+    expect(collection).toHaveBeenCalledWith(
+      firestore,
+      'courses/os/paper-scheme',
+    );
+    expect(addDoc).toHaveBeenCalledWith(
+      { path: 'collection-ref' },
+      expect.objectContaining({
+        name: input.name,
+        destination: 'final-prep',
+        category: 'paper-scheme',
+      }),
+    );
+    // The additive document still carries the full legacy resource payload.
+    const payload = (addDoc as any).mock.calls[0][1];
+    expect(payload.url).toBe(input.url);
+    expect(payload.previewURL).toBe(input.previewURL);
+    expect(payload.createdAt).toEqual({ __serverTimestamp: true });
+    expect(result.data?.id).toBe('fp-new');
+  });
+
+  it('deletes Final Prep documents through the same path convention', async () => {
+    (deleteDoc as any).mockResolvedValue(undefined);
+    const result = await makeRepo().deleteResource(
+      'web',
+      'important-questions',
+      'fp-doc',
+    );
+    expect(doc).toHaveBeenCalledWith(
+      firestore,
+      'courses/web/important-questions/fp-doc',
+    );
+    expect(result.error).toBeNull();
+  });
+
   it('reports a repository failure instead of throwing', async () => {
     (addDoc as any).mockRejectedValue(new Error('permission-denied'));
 

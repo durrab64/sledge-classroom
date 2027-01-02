@@ -21,9 +21,16 @@ describe('CP7 route integration', () => {
     expect(CalendarRoute).toBe(CalendarPage);
   });
 
-  it('wires the Final Prep routes to the lazy feature pages', () => {
-    expect(FinalPrepRoute).toBe(FinalPrepPage);
-    expect(FinalPrepCourseRoute).toBe(FinalPrepCoursePage);
+  it('wires the Final Prep routes to data-connected containers around the pages', () => {
+    // Phase 8: the lazy route exports are container components that load
+    // Firestore data; the presentational pages remain separately exported for
+    // prop-driven tests and fixtures.
+    expect(typeof FinalPrepRoute).toBe('function');
+    expect(typeof FinalPrepCourseRoute).toBe('function');
+    expect(FinalPrepRoute).not.toBe(FinalPrepPage);
+    expect(FinalPrepCourseRoute).not.toBe(FinalPrepCoursePage);
+    expect(FinalPrepPage.name).toBe('FinalPrepPage');
+    expect(FinalPrepCoursePage.name).toBe('FinalPrepCoursePage');
   });
 
   it('wires the Reading Room route to the migrated viewer', () => {

@@ -19,6 +19,7 @@ import {
 import type {
   CourseId,
   FileCategory,
+  ResourceCategory,
   ResourceFile,
   RepositoryResult,
 } from '@/types';
@@ -35,10 +36,15 @@ export class CourseRepository {
     this.firestore = dependencies.firestore;
   }
 
-  /** List resources for a course/category. Returns empty array when Firebase is unconfigured. */
+  /**
+   * List resources for a course/category subcollection. The category may be a
+   * legacy course category or a Final Prep section id; the Firestore path is
+   * identical in shape (`courses/{courseId}/{category}`). Returns an error
+   * result when Firebase is unconfigured.
+   */
   async listResources(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
   ): Promise<RepositoryResult<ResourceFile[]>> {
     if (!this.firestore) {
       return repositoryFailure(

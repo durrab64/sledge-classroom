@@ -1482,3 +1482,103 @@ html[data-animation='off'] .page-final-prep *::after {
         border-color: CanvasText;
     }
 }
+
+/* ===================================================
+   PHASE 8 — LIVE DATA STATUS / LOADING STATES
+   =================================================== */
+
+.fp-status {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--chrome-accent);
+    border-radius: var(--fp-radius);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.fp-status > i {
+    font-size: 1.15rem;
+    color: var(--chrome-accent);
+    flex: 0 0 auto;
+}
+
+.fp-status-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fp-status-title {
+    margin: 0 0 2px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.fp-status-message {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+}
+
+.fp-status--error {
+    border-left-width: 4px;
+    background: color-mix(in oklab, var(--chrome-accent) 7%, var(--bg-card));
+}
+
+.fp-status-retry {
+    flex: 0 0 auto;
+    min-height: 44px;
+}
+
+.fp-status--loading {
+    border-left-style: dashed;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.fp-status--loading .fa-spinner {
+    color: var(--chrome-accent);
+}
+
+.fp-category-loading {
+    display: grid;
+    gap: 10px;
+    padding: 6px 2px 2px;
+}
+
+/* Static skeleton rows: no looping motion, so the feature keeps its
+   no-ambient-animation contract and stays calm under reduced motion. */
+.fp-skeleton-row {
+    display: block;
+    height: 74px;
+    border-radius: var(--fp-radius);
+    border: 1px solid var(--border-color);
+    background:
+        linear-gradient(
+            100deg,
+            color-mix(in oklab, var(--bg-secondary) 72%, var(--bg-card)) 0%,
+            color-mix(in oklab, var(--chrome-accent) 8%, var(--bg-card)) 48%,
+            color-mix(in oklab, var(--bg-secondary) 72%, var(--bg-card)) 100%
+        );
+}
+
+@media (max-width: 560px) {
+    .fp-status {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .fp-status-retry {
+        width: 100%;
+    }
+
+    .fp-skeleton-row {
+        height: 92px;
+    }
+}

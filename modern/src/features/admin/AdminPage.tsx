@@ -16,14 +16,22 @@ import type {
   CourseId,
   Event,
   FileCategory,
+  FinalPrepCategoryId,
   RepositoryError,
   RepositoryResult,
+  ResourceCategory,
+  ResourceDestination,
   ResourceFile,
 } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { COURSES } from '@/features/courses/courseData';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { safeHttpUrl } from '@/lib/resourceUrl';
+import {
+  FINAL_PREP_CATEGORIES,
+  FINAL_PREP_DESTINATION,
+} from '@/features/final-prep/finalPrepData';
+import './admin-final-prep.css';
 import {
   adminRepository,
   courseRepository,
@@ -38,7 +46,6 @@ import type {
 import { AdminDialog } from './AdminDialog';
 import {
   ADMIN_RESOURCE_TYPES,
-  CATEGORY_ICONS,
   CATEGORY_LABELS,
   buildMetadataPatch,
   buildResourceInput,
@@ -55,30 +62,37 @@ import {
   initialEventDraft,
   type EventDraft,
 } from './adminEvent';
+import {
+  RESOURCE_DESTINATION_OPTIONS,
+  categoryIcon,
+  categoryLabel,
+  finalPrepCategoryOptions,
+  isFinalPrepCategory,
+} from './adminDestinations';
 
 export interface AdminResourceReader {
   listResources(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
   ): Promise<RepositoryResult<ResourceFile[]>>;
 }
 
 export interface AdminResourceWriter {
   createResource(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     input: ResourceCreateInput,
   ): Promise<RepositoryResult<{ id: string }>>;
   updateResourceMetadata(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     resourceId: string,
     patch: ResourceMetadataPatch,
     original: ResourceMetadataOriginal,
   ): Promise<RepositoryResult<null>>;
   deleteResource(
     courseId: CourseId,
-    category: FileCategory,
+    category: ResourceCategory,
     resourceId: string,
   ): Promise<RepositoryResult<null>>;
 }
@@ -137,8 +151,13 @@ export function AdminPage({
 }: AdminPageProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [destination, setDestination] =
+    useState<ResourceDestination>('regular');
   const [courseId, setCourseId] = useState<CourseId>(COURSES[0].id);
-  const [category, setCategory] = useState<FileCategory>('lectures');
+  const [regularCategory, setRegularCategory] =
+    useState<FileCategory>('lectures');
+  const [finalPrepCategory, setFinalPrepCategory] =
+    useState<FinalPrepCategoryId>(FINAL_PREP_CATEGORIES[0].id);
   const [reloadToken, setReloadToken] = useState(0);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -163,9 +182,14 @@ export function AdminPage({
 
   const course = courseForId(courseId) ?? COURSES[0];
   const categories = useMemo(() => categoriesForCourse(course), [course]);
-  const selectedCategory = categories.includes(category)
-    ? category
+  const effectiveRegularCategory = categories.includes(regularCategory)
+    ? regularCategory
     : categories[0];
+  const selectedCategory: ResourceCategory =
+    destination === 'final-prep'
+      ? finalPrepCategory
+      : effectiveRegularCategory;
+  const isFinalPrepDestination = destination === 'final-prep';
 
   const reload = useCallback(() => {
     setReloadToken((token) => token + 1);
@@ -265,8 +289,27 @@ export function AdminPage({
   }, [eventDeleteBusy, eventDeleteTarget, eventWriter, reloadEvents]);
 
   const handleCreated = useCallback(
-    (name: string) => {
+    (
+      name: string,
+      target?: {
+        destination: ResourceDestination;
+        courseId: CourseId;
+        category: ResourceCategory;
+      },
+    ) => {
       setAddOpen(false);
+      // If the owner chose a different course/section inside the dialog than
+      // the toolbar was showing, move the browser to the new document so the
+      // success feedback is backed by a visible list entry.
+      if (target) {
+        setDestination(target.destination);
+        setCourseId(target.courseId);
+        if (target.destination === 'final-prep') {
+          setFinalPrepCategory(target.category as FinalPrepCategoryId);
+        } else {
+          setRegularCategory(target.category as FileCategory);
+        }
+      }
       setFeedback({
         kind: 'success',
         message: `Resource added successfully: ${name}`,
@@ -361,6 +404,29 @@ export function AdminPage({
       </header>
 
       <div className="admin-toolbar" role="group" aria-label="Resource filters">
+        <div className="form-group admin-field admin-destination-field">
+          <label htmlFor="admin-destination-select">Destination</label>
+          <select
+            id="admin-destination-select"
+            className="form-input"
+            value={destination}
+            onChange={(event) => {
+              setDestination(event.target.value as ResourceDestination);
+              setFeedback(null);
+            }}
+          >
+            {RESOURCE_DESTINATION_OPTIONS.map((option) => (
+              <option value={option.value} key={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="admin-destination-hint">
+            {destination === 'final-prep'
+              ? 'Final Examination dossier sections, kept separate from ordinary course resources.'
+              : 'Lectures, past papers, related material and lab sections.'}
+          </p>
+        </div>
         <div className="form-group admin-field">
           <label htmlFor="admin-course-select">Course</label>
           <select
@@ -370,7 +436,7 @@ export function AdminPage({
             onChange={(event) => {
               const nextCourse = courseForId(event.target.value) ?? COURSES[0];
               setCourseId(nextCourse.id);
-              setCategory(categoriesForCourse(nextCourse)[0]);
+              setRegularCategory(categoriesForCourse(nextCourse)[0]);
               setFeedback(null);
             }}
           >
@@ -388,32 +454,49 @@ export function AdminPage({
             className="form-input"
             value={selectedCategory}
             onChange={(event) => {
-              setCategory(event.target.value as FileCategory);
+              const next = event.target.value;
+              if (destination === 'final-prep') {
+                setFinalPrepCategory(next as FinalPrepCategoryId);
+              } else {
+                setRegularCategory(next as FileCategory);
+              }
               setFeedback(null);
             }}
           >
-            <optgroup label="Theory">
-              {categories
-                .filter((entry) =>
-                  ['lectures', 'papers', 'related'].includes(entry),
-                )
-                .map((entry) => (
-                  <option value={entry} key={entry}>
-                    {CATEGORY_LABELS[entry]}
+            {isFinalPrepDestination ? (
+              <optgroup label="Final Prep sections">
+                {finalPrepCategoryOptions().map((entry) => (
+                  <option value={entry.value} key={entry.value}>
+                    {entry.label}
                   </option>
                 ))}
-            </optgroup>
-            {categories.some((entry) => entry.startsWith('lab')) ? (
-              <optgroup label="Lab">
-                {categories
-                  .filter((entry) => entry.startsWith('lab'))
-                  .map((entry) => (
-                    <option value={entry} key={entry}>
-                      {CATEGORY_LABELS[entry]}
-                    </option>
-                  ))}
               </optgroup>
-            ) : null}
+            ) : (
+              <>
+                <optgroup label="Theory">
+                  {categories
+                    .filter((entry) =>
+                      ['lectures', 'papers', 'related'].includes(entry),
+                    )
+                    .map((entry) => (
+                      <option value={entry} key={entry}>
+                        {CATEGORY_LABELS[entry]}
+                      </option>
+                    ))}
+                </optgroup>
+                {categories.some((entry) => entry.startsWith('lab')) ? (
+                  <optgroup label="Lab">
+                    {categories
+                      .filter((entry) => entry.startsWith('lab'))
+                      .map((entry) => (
+                        <option value={entry} key={entry}>
+                          {CATEGORY_LABELS[entry]}
+                        </option>
+                      ))}
+                  </optgroup>
+                ) : null}
+              </>
+            )}
           </select>
         </div>
         <div className="admin-toolbar-actions">
@@ -453,13 +536,22 @@ export function AdminPage({
           <div>
             <h2>
               <i
-                className={CATEGORY_ICONS[selectedCategory]}
+                className={categoryIcon(selectedCategory)}
                 aria-hidden="true"
               />{' '}
-              {CATEGORY_LABELS[selectedCategory]}
+              {categoryLabel(selectedCategory)}
+              {isFinalPrepDestination ? (
+                <span
+                  className="admin-destination-badge"
+                  data-destination="final-prep"
+                >
+                  <i className="fas fa-clipboard-check" aria-hidden="true" />
+                  Final Prep
+                </span>
+              ) : null}
             </h2>
             <p>
-              {course.code} · {course.name} · {selectedCategory}
+              {course.code} · {course.name} · {categoryLabel(selectedCategory)}
             </p>
           </div>
           <span className="admin-count" aria-live="polite">
@@ -498,9 +590,13 @@ export function AdminPage({
 
         {state.status === 'success' && files.length === 0 ? (
           <div className="empty-state">
-            <i className={CATEGORY_ICONS[selectedCategory]} aria-hidden="true" />
-            <h3>No resources in {CATEGORY_LABELS[selectedCategory]}</h3>
-            <p>Add the first resource to this section.</p>
+            <i className={categoryIcon(selectedCategory)} aria-hidden="true" />
+            <h3>No resources in {categoryLabel(selectedCategory)}</h3>
+            <p>
+              {isFinalPrepDestination
+                ? 'Add the first Final Prep resource to this section.'
+                : 'Add the first resource to this section.'}
+            </p>
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -517,12 +613,12 @@ export function AdminPage({
         {state.status === 'success' && files.length > 0 ? (
           <ul
             className="admin-resource-list"
-            aria-label={`${CATEGORY_LABELS[selectedCategory]} resources`}
+            aria-label={`${categoryLabel(selectedCategory)} resources`}
           >
             {files.map((file) => (
               <li className="admin-resource-row" key={file.id}>
                 <span className="admin-resource-icon" aria-hidden="true">
-                  <i className={CATEGORY_ICONS[selectedCategory]} />
+                  <i className={categoryIcon(selectedCategory)} />
                 </span>
                 <div className="admin-resource-info">
                   <span className="admin-resource-name" title={file.name}>
@@ -534,6 +630,18 @@ export function AdminPage({
                     </span>
                   ) : null}
                   <span className="admin-resource-meta">
+                    {isFinalPrepDestination ? (
+                      <span
+                        className="admin-resource-dest-pill admin-resource-dest-pill--fp"
+                        data-destination="final-prep"
+                      >
+                        <i
+                          className="fas fa-clipboard-check"
+                          aria-hidden="true"
+                        />
+                        Final Prep · {categoryLabel(selectedCategory)}
+                      </span>
+                    ) : null}
                     <span className="file-type-pill">{typeLabel(file.type)}</span>
                     {file.date ? (
                       <>
@@ -744,9 +852,10 @@ export function AdminPage({
 
       {addOpen ? (
         <UploadResourceDialog
-          key={`${course.id}:${selectedCategory}`}
-          courseId={course.id}
-          category={selectedCategory}
+          key={`${destination}:${course.id}:${selectedCategory}`}
+          initialDestination={destination}
+          initialCourseId={course.id}
+          initialCategory={selectedCategory}
           reader={reader}
           writer={writer}
           onClose={() => setAddOpen(false)}
@@ -885,29 +994,67 @@ export function AdminPage({
 }
 
 interface UploadResourceDialogProps {
-  courseId: CourseId;
-  category: FileCategory;
+  initialDestination: ResourceDestination;
+  initialCourseId: CourseId;
+  initialCategory: ResourceCategory;
   reader: AdminResourceReader;
   writer?: AdminResourceWriter;
   onClose: () => void;
-  onCreated: (name: string) => void;
+  onCreated: (
+    name: string,
+    target: {
+      destination: ResourceDestination;
+      courseId: CourseId;
+      category: ResourceCategory;
+    },
+  ) => void;
 }
 
 function UploadResourceDialog({
-  courseId,
-  category,
+  initialDestination,
+  initialCourseId,
+  initialCategory,
   reader,
   writer,
   onClose,
   onCreated,
 }: UploadResourceDialogProps) {
+  const [destination, setDestination] =
+    useState<ResourceDestination>(initialDestination);
+  const [targetCourseId, setTargetCourseId] =
+    useState<CourseId>(initialCourseId);
+  // In Regular mode the section is fixed by the toolbar context (the dialog
+  // preserves the legacy form); only Final Prep exposes in-dialog pickers.
+  const regularCategory: FileCategory = isFinalPrepCategory(initialCategory)
+    ? categoriesForCourse(courseForId(initialCourseId) ?? COURSES[0])[0]
+    : initialCategory;
+  const [finalPrepCategory, setFinalPrepCategory] =
+    useState<FinalPrepCategoryId>(
+      isFinalPrepCategory(initialCategory)
+        ? initialCategory
+        : FINAL_PREP_CATEGORIES[0].id,
+    );
   const [draft, setDraft] = useState<UploadDraft>(() =>
-    initialUploadDraft(category),
+    initialUploadDraft(
+      initialDestination === 'final-prep'
+        ? 'papers'
+        : (initialCategory as FileCategory),
+    ),
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
+
+  const isFinalPrep = destination === 'final-prep';
+  const targetCourse = courseForId(targetCourseId) ?? COURSES[0];
+  const regularCategories = categoriesForCourse(targetCourse);
+  const effectiveRegularCategory = regularCategories.includes(regularCategory)
+    ? regularCategory
+    : regularCategories[0];
+  const targetCategory: ResourceCategory = isFinalPrep
+    ? finalPrepCategory
+    : effectiveRegularCategory;
 
   const submit = async () => {
     if (busy) return;
@@ -933,9 +1080,12 @@ function UploadResourceDialog({
 
     setBusy(true);
     try {
-      // Duplicate detection is scoped to this course/category and compares
-      // normalized Drive/Docs keys, exactly like the legacy workflow.
-      const existing = await reader.listResources(courseId, category);
+      // Duplicate detection is scoped to the exact destination course/section
+      // and compares normalized Drive/Docs keys, exactly like the legacy flow.
+      const existing = await reader.listResources(
+        targetCourseId,
+        targetCategory,
+      );
       if (existing.error) {
         setError(
           'We could not check this section for duplicates. Please try again.',
@@ -950,10 +1100,20 @@ function UploadResourceDialog({
         return;
       }
 
+      // Ordinary resources keep the exact legacy payload. Final Prep adds
+      // only the additive destination/category marker fields.
+      const input: ResourceCreateInput = isFinalPrep
+        ? {
+            ...built.input,
+            destination: FINAL_PREP_DESTINATION,
+            category: finalPrepCategory,
+          }
+        : built.input;
+
       const result = await writer.createResource(
-        courseId,
-        category,
-        built.input,
+        targetCourseId,
+        targetCategory,
+        input,
       );
       if (result.error) {
         setError(
@@ -964,7 +1124,11 @@ function UploadResourceDialog({
         );
         return;
       }
-      onCreated(built.input.name);
+      onCreated(built.input.name, {
+        destination,
+        courseId: targetCourseId,
+        category: targetCategory,
+      });
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -987,12 +1151,18 @@ function UploadResourceDialog({
       }}
     >
       <h2 id="admin-upload-title" className="admin-dialog-title">
-        <i className="fas fa-link" aria-hidden="true" /> Add{' '}
-        {CATEGORY_LABELS[category]}
+        <i
+          className={isFinalPrep ? 'fas fa-clipboard-check' : 'fas fa-link'}
+          aria-hidden="true"
+        />{' '}
+        {isFinalPrep
+          ? `Add Final Prep · ${categoryLabel(targetCategory)}`
+          : `Add ${categoryLabel(targetCategory)}`}
       </h2>
       <p id="admin-upload-description" className="admin-dialog-text">
-        Paste an existing Google Drive, Docs, OneDrive, Dropbox or PDF link.
-        Sledge stores the link and never uploads file bytes itself.
+        {isFinalPrep
+          ? 'Add a final-examination resource to a course dossier. Paste an existing Google Drive, Docs, OneDrive, Dropbox or PDF link; Sledge stores the link and never uploads file bytes.'
+          : 'Paste an existing Google Drive, Docs, OneDrive, Dropbox or PDF link. Sledge stores the link and never uploads file bytes itself.'}
       </p>
       <form
         className="admin-dialog-form"
@@ -1002,6 +1172,96 @@ function UploadResourceDialog({
         }}
         noValidate
       >
+        <fieldset
+          className="admin-destination-dialog-field"
+          aria-label="Resource destination"
+        >
+          <legend>Save to</legend>
+          {RESOURCE_DESTINATION_OPTIONS.map((option) => (
+            <label
+              className="admin-destination-choice"
+              key={option.value}
+              htmlFor={`admin-dest-${option.value}`}
+            >
+              <input
+                type="radio"
+                id={`admin-dest-${option.value}`}
+                name="admin-resource-destination"
+                value={option.value}
+                checked={destination === option.value}
+                disabled={busy}
+                onChange={() => {
+                  setDestination(option.value);
+                  setError(null);
+                }}
+              />
+              <span className="admin-destination-choice-copy">
+                <span className="admin-destination-choice-title">
+                  {option.label}
+                </span>
+                <span className="admin-destination-choice-hint">
+                  {option.hint}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        {isFinalPrep ? (
+          <>
+            <p className="admin-fp-context-note">
+              <i className="fas fa-circle-info" aria-hidden="true" />
+              <span>
+                Final Prep resources appear only in the Final Preparation
+                dossier for the selected academic course. Labs and ordinary
+                course sections stay separate.
+              </span>
+            </p>
+            <div className="admin-fp-pickers">
+              <div className="form-group">
+                <label htmlFor="admin-fp-course">Final Prep course *</label>
+                <select
+                  id="admin-fp-course"
+                  className="form-input"
+                  value={targetCourseId}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setTargetCourseId(event.target.value as CourseId);
+                    setError(null);
+                  }}
+                >
+                  {COURSES.map((entry) => (
+                    <option value={entry.id} key={entry.id}>
+                      {entry.code} — {entry.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="admin-fp-category">Final Prep section *</label>
+                <select
+                  id="admin-fp-category"
+                  className="form-input"
+                  value={finalPrepCategory}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setFinalPrepCategory(
+                      event.target.value as FinalPrepCategoryId,
+                    );
+                    setError(null);
+                  }}
+                >
+                  {finalPrepCategoryOptions().map((entry) => (
+                    <option value={entry.value} key={entry.value}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </>
+        ) : null}
+
         <div className="form-group">
           <label htmlFor="admin-resource-title">Resource title *</label>
           <input
@@ -1121,7 +1381,7 @@ function UploadResourceDialog({
 interface EditMetadataDialogProps {
   file: ResourceFile;
   courseId: CourseId;
-  category: FileCategory;
+  category: ResourceCategory;
   writer?: AdminResourceWriter;
   onClose: () => void;
   onSaved: () => void;

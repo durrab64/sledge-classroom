@@ -29,7 +29,14 @@ import {
   parseResourceUrl,
   safeHttpUrl,
 } from '@/lib/resourceUrl';
-import type { Course, CourseId, ResourceType } from '@/types';
+import type {
+  Course,
+  CourseId,
+  FinalPrepCategoryId,
+  ResourceType,
+} from '@/types';
+
+export type { FinalPrepCategoryId };
 
 // ---- Categories -----------------------------------------------------------
 
@@ -82,7 +89,6 @@ export const FINAL_PREP_CATEGORIES = [
 ] as const;
 
 export type FinalPrepCategory = (typeof FINAL_PREP_CATEGORIES)[number];
-export type FinalPrepCategoryId = FinalPrepCategory['id'];
 
 // ---- Resource configuration ----------------------------------------------
 
@@ -129,6 +135,19 @@ export const FINAL_PREP_EMPTY_COURSE_MESSAGE =
   'Preparation materials are being organized.';
 export const FINAL_PREP_EMPTY_SECTION_MESSAGE =
   'No resources have been added to this section yet.';
+
+/** Additive Firestore marker stored on Final Prep documents. */
+export const FINAL_PREP_DESTINATION = 'final-prep' as const;
+
+/** Runtime guard for the five Final Prep subcollection ids. */
+export function isFinalPrepCategoryId(
+  value: unknown,
+): value is FinalPrepCategoryId {
+  return (
+    typeof value === 'string' &&
+    FINAL_PREP_CATEGORIES.some((category) => category.id === value)
+  );
+}
 
 // ---- View-model helpers ---------------------------------------------------
 

@@ -22,6 +22,12 @@ export interface FinalPrepCoursePageProps {
   courseId?: string;
   /** Optional resource override used by tests. */
   resources?: readonly FinalPrepResource[];
+  /** True while the live Firestore read is in flight. */
+  loading?: boolean;
+  /** Read error message, when the live read failed. */
+  error?: string | null;
+  /** Retry callback for the error state. */
+  onRetry?: () => void;
 }
 
 function prefersReducedMotion(): boolean {
@@ -118,6 +124,9 @@ function FinalPrepMissingCourse({ courseId }: { courseId?: string }) {
 export function FinalPrepCoursePage({
   courseId,
   resources = FINAL_PREP_RESOURCES,
+  loading = false,
+  error = null,
+  onRetry,
 }: FinalPrepCoursePageProps) {
   const params = useParams<{ courseId?: string }>();
   const resolvedCourseId = courseId ?? params.courseId;
@@ -188,14 +197,16 @@ export function FinalPrepCoursePage({
             </div>
             <div className="fp-stat">
               <dt>Materials</dt>
-              <dd>{pad2(resourceCount)}</dd>
+              <dd aria-live="polite">
+                {loading ? '––' : pad2(resourceCount)}
+              </dd>
             </div>
           </dl>
         </div>
       </header>
 
       <div className="fp-shell fp-body fp-body--course">
-        {resourceCount === 0 ? (
+        {!loading && !error && resourceCount === 0 ? (
           <div className="fp-course-empty" role="status">
             <span className="fp-course-empty-icon" aria-hidden="true">
               <i className="fas fa-folder-open" />
@@ -213,8 +224,30 @@ export function FinalPrepCoursePage({
           </div>
         ) : null}
 
-        <nav className="fp-section-nav" aria-label="Final Prep sections">
-          {sections.map(({ category, resources: categoryResources }) => (
+        {error ? (
+          <div className="fp-status fp-status--error" role="alert">
+            <i className="fas fa-cloud-exclamation" aria-hidden="true" />
+            <div className="fp-status-copy">
+              <p className="fp-status-title">
+                Final Prep materials could not be loaded
+              </p>
+              <p className="fp-status-message">{error}</p>
+            </div>
+            {onRetry ? (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm fp-status-retry"
+                onClick={onRetry}
+              >
+                <i className="fas fa-redo" aria-hidden="true" /> Retry
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {!error ? (
+          <nav className="fp-section-nav" aria-label="Final Prep sections">
+            {sections.map(({ category, resources: categoryResources }) => (
             <button
               key={category.id}
               type="button"
@@ -233,10 +266,12 @@ export function FinalPrepCoursePage({
                 <i className={category.icon} /> {category.title}
               </span>
             </button>
-          ))}
-        </nav>
+            ))}
+          </nav>
+        ) : null}
 
-        <div className="fp-sections">
+        {!error ? (
+          <div className="fp-sections" aria-busy={loading}>
           {sections.map(({ category, resources: categoryResources }) => {
             const titleId = `final-prep-${category.id}-title`;
             return (
@@ -267,7 +302,9 @@ export function FinalPrepCoursePage({
                   </div>
                   <span className="fp-category-count">
                     {categoryResources.length === 0
-                      ? 'Awaiting materials'
+                      ? loading
+                        ? 'Checking…'
+                        : 'Awaiting materials'
                       : `${pad2(categoryResources.length)} ${
                           categoryResources.length === 1
                             ? 'resource'
@@ -285,6 +322,11 @@ export function FinalPrepCoursePage({
                       />
                     ))}
                   </ul>
+                ) : loading ? (
+                  <div className="fp-category-loading" aria-busy="true">
+                    <span className="fp-skeleton-row" aria-hidden="true" />
+                    <span className="fp-skeleton-row" aria-hidden="true" />
+                  </div>
                 ) : (
                   <div className="fp-category-empty">
                     <i className="fas fa-inbox" aria-hidden="true" />
@@ -294,7 +336,8 @@ export function FinalPrepCoursePage({
               </section>
             );
           })}
-        </div>
+          </div>
+        ) : null}
 
         <p className="fp-curation-note">
           <i className="fas fa-circle-info" aria-hidden="true" />
