@@ -421,11 +421,6 @@ export function AdminPage({
               </option>
             ))}
           </select>
-          <p className="admin-destination-hint">
-            {destination === 'final-prep'
-              ? 'Final Examination dossier sections, kept separate from ordinary course resources.'
-              : 'Lectures, past papers, related material and lab sections.'}
-          </p>
         </div>
         <div className="form-group admin-field">
           <label htmlFor="admin-course-select">Course</label>
