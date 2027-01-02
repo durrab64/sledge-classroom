@@ -32,16 +32,16 @@ test('admin state is never set to true unconditionally', () => {
 });
 
 test('every Firestore write is inside a guarded function', () => {
-    const writeRe = /db\.collection\([\s\S]{0,200}?\.(add|delete|set|update)\(/g;
+    const writeRe = /db\.collection\([\s\S]{0,200}?\.(add|delete|set|update)\(|transaction\.(update)\(/g;
     const writes = [];
     let m;
     while ((m = writeRe.exec(APP)) !== null) {
-        writes.push({ index: m.index, method: m[1] });
+        writes.push({ index: m.index, method: m[1] || m[2] });
     }
 
-    assert.equal(writes.length, 4, 'expected exactly 4 Firestore write sites');
+    assert.equal(writes.length, 5, 'expected exactly 5 Firestore write sites');
 
-    const guardedFunctions = ['deleteFileFromDB', 'confirmUpload', 'saveEvent', 'deleteEvent'];
+    const guardedFunctions = ['deleteFileFromDB', 'confirmUpload', 'saveEvent', 'deleteEvent', 'updateResourceMetadata'];
     const spans = guardedFunctions.map(name => ({ name, body: functionBody(APP, name) }));
 
     for (const s of spans) {
@@ -54,7 +54,7 @@ test('every Firestore write is inside a guarded function', () => {
         assert.ok(owner, 'write at offset ' + w.index + ' (' + w.method + ') is not inside a known guarded function');
     }
 
-    assert.deepEqual(writes.map(w => w.method).sort(), ['add', 'add', 'delete', 'delete']);
+    assert.deepEqual(writes.map(w => w.method).sort(), ['add', 'add', 'delete', 'delete', 'update']);
 });
 
 test('saveEvent has an explicit owner guard before writing', () => {
@@ -66,6 +66,16 @@ test('saveEvent has an explicit owner guard before writing', () => {
     assert.ok(write > guard, 'the guard must precede the write');
 });
 
-test('no Firestore update/set writes exist outside the audited paths', () => {
-    assert.doesNotMatch(APP, /db\.collection\([\s\S]{0,200}?\.(set|update)\(/);
+test('Firestore update writes only occur inside updateResourceMetadata', () => {
+    const updateRe = /transaction\.update\(/g;
+    const updates = [...APP.matchAll(updateRe)];
+    assert.equal(updates.length, 1, 'expected exactly one Firestore update write site');
+
+    const fn = functionBody(APP, 'updateResourceMetadata');
+    assert.ok(fn, 'could not locate updateResourceMetadata');
+    assert.ok(
+        updates[0].index >= fn.start && updates[0].index <= fn.end,
+        'the update write must be inside updateResourceMetadata'
+    );
+    assert.doesNotMatch(APP, /db\.collection\([\s\S]{0,200}?\.(set)\(/);
 });

@@ -9,12 +9,47 @@
    =================================================== */
 
 /* ---- Editorial tokens for the admin page ----
-   Owned by color-intelligence-2026.css (section 8), which covers
-   #page-admin and the portaled .admin-dialog-overlay. The dark-theme
-   --c-gold exception below still wins by specificity and is kept
-   intentionally; --c-gold behavior must not change. */
+   The AdminDialog renders through a portal on document.body, so the
+   portaled overlay is included wherever the tokens or form rules are
+   scoped to #page-admin. */
+html:not([data-zanpakuto]) :is(#page-admin, .admin-dialog-overlay) {
+  --c-bg: #f6f0e3;
+  --c-surface: #fdfaf3;
+  --c-surface-2: #efe7d6;
+  --c-ink: #17140f;
+  --c-muted: #5f5647;
+  --c-line: rgba(23, 20, 15, 0.16);
+  --c-gold: #8b6a24;
+  --c-gold-rgb: 139, 106, 36;
+  --c-accent: #8b6a24;
+}
+
+html[data-theme="dark"]:not([data-zanpakuto]) :is(#page-admin, .admin-dialog-overlay) {
+  --c-bg: #070708;
+  --c-surface: #0d0d10;
+  --c-surface-2: #121216;
+  --c-ink: #f2ede1;
+  --c-muted: #a89f8c;
+  --c-line: rgba(242, 237, 225, 0.16);
+  --c-gold: #d7b35f;
+  --c-gold-rgb: 215, 179, 95;
+  --c-accent: #d7b35f;
+}
+
+html[data-zanpakuto] :is(#page-admin, .admin-dialog-overlay) {
+  --c-bg: var(--bg-primary);
+  --c-surface: var(--bg-card);
+  --c-surface-2: var(--bg-secondary);
+  --c-ink: var(--text-primary);
+  --c-muted: var(--text-secondary);
+  --c-line: var(--border-color);
+  --c-gold: var(--accent-color);
+  --c-gold: color-mix(in srgb, var(--accent-color) 58%, #241a0b);
+  --c-accent: var(--accent-color);
+}
 
 html[data-theme="dark"][data-zanpakuto] :is(#page-admin, .admin-dialog-overlay) {
+  --c-gold: var(--accent-color);
   --c-gold: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
 }
 
@@ -688,9 +723,39 @@ html[data-theme="dark"][data-zanpakuto] :is(#page-admin, .admin-dialog-overlay) 
    belongs to the same family as the Admin page.
    =================================================== */
 
-/* Editorial tokens for the login screen are owned by
-   color-intelligence-2026.css (section 8), which includes .admin-login-page
-   in its editorial scope. */
+/* Editorial tokens for the login screen (same as Admin). */
+html:not([data-zanpakuto]) .admin-login-page {
+  --c-bg: #f6f0e3;
+  --c-surface: #fdfaf3;
+  --c-surface-2: #efe7d6;
+  --c-ink: #17140f;
+  --c-muted: #5f5647;
+  --c-line: rgba(23, 20, 15, 0.16);
+  --c-gold: #8b6a24;
+  --c-gold-rgb: 139, 106, 36;
+}
+html[data-theme="dark"]:not([data-zanpakuto]) .admin-login-page {
+  --c-bg: #070708;
+  --c-surface: #0d0d10;
+  --c-surface-2: #121216;
+  --c-ink: #f2ede1;
+  --c-muted: #a89f8c;
+  --c-line: rgba(242, 237, 225, 0.16);
+  --c-gold: #d7b35f;
+  --c-gold-rgb: 215, 179, 95;
+}
+html[data-zanpakuto] .admin-login-page {
+  --c-bg: var(--bg-primary);
+  --c-surface: var(--bg-card);
+  --c-surface-2: var(--bg-secondary);
+  --c-ink: var(--text-primary);
+  --c-muted: var(--text-secondary);
+  --c-line: var(--border-color);
+  --c-gold: var(--accent-color);
+}
+html[data-theme="dark"][data-zanpakuto] .admin-login-page {
+  --c-gold: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
+}
 
 .admin-login-page {
   display: flex;

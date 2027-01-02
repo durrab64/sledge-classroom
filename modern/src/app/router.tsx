@@ -61,6 +61,20 @@ export const router = createHashRouter([
         }),
       },
       {
+        path: 'final-prep',
+        lazy: async () => ({
+          Component: (await import('@/features/final-prep/final-prep'))
+            .FinalPrepRoute,
+        }),
+      },
+      {
+        path: 'final-prep/:courseId',
+        lazy: async () => ({
+          Component: (await import('@/features/final-prep/final-prep'))
+            .FinalPrepCourseRoute,
+        }),
+      },
+      {
         path: 'reader',
         lazy: async () => ({
           Component: (await import('@/features/reading-room/reading-room'))

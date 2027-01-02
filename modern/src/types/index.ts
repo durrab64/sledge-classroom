@@ -12,6 +12,28 @@ export type FileCategory =
   | 'lab_papers'
   | 'lab_tasks';
 
+/**
+ * The five Final Prep section ids. These are also the Firestore subcollection
+ * names used under `courses/{courseId}/...`, and are deliberately disjoint
+ * from the legacy {@link FileCategory} collections so ordinary course
+ * resource queries can never return Final Prep documents.
+ */
+export type FinalPrepCategoryId =
+  | 'important-questions'
+  | 'pdf-materials'
+  | 'preparation-roadmap'
+  | 'paper-scheme'
+  | 'additional-resources';
+
+/** Every resource subcollection category the Admin can browse/write. */
+export type ResourceCategory = FileCategory | FinalPrepCategoryId;
+
+/**
+ * Explicit destination marker stored additively on Final Prep documents.
+ * Legacy course documents have no field and are treated as `regular`.
+ */
+export type ResourceDestination = 'regular' | 'final-prep';
+
 export type ResourceType =
   | 'pdf'
   | 'ppt'

@@ -22,6 +22,8 @@ describe('application route table', () => {
       'courses/:courseId',
       'labs',
       'calendar',
+      'final-prep',
+      'final-prep/:courseId',
       'reader',
       'admin',
       'login',

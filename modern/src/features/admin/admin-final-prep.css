@@ -1,0 +1,165 @@
+/* ===================================================
+   PHASE 8 — UNIFIED ADMIN UPLOADER: FINAL PREP ADDITIONS
+   ===================================================
+   Additive styles only. The existing admin layout, fields, buttons and
+   dialogs keep their cp10-admin.css styling; this file only styles the new
+   destination selector, Final Prep badges and the dialog's course/section
+   pickers. Colours reuse the existing admin semantic tokens.
+   =================================================== */
+
+#page-admin .admin-destination-field {
+    min-width: 220px;
+}
+
+#page-admin .admin-destination-hint {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--c-muted);
+}
+
+/* Destination badge in the resource panel heading */
+.admin-destination-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c-gold) 45%, var(--c-line));
+    background: color-mix(in srgb, var(--c-gold) 14%, var(--c-surface));
+    color: var(--c-ink);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.admin-destination-badge i {
+    font-size: 0.72rem;
+    color: var(--c-gold);
+}
+
+/* Per-row destination/section pill */
+.admin-resource-dest-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface-2, var(--c-surface));
+    color: var(--c-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-resource-dest-pill--fp {
+    border-color: color-mix(in srgb, var(--c-gold) 45%, var(--c-line));
+    color: var(--c-ink);
+    background: color-mix(in srgb, var(--c-gold) 12%, var(--c-surface));
+}
+
+/* Dialog: destination + conditional course/section grid */
+.admin-dialog .admin-destination-dialog-field {
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    background: color-mix(in srgb, var(--c-gold) 6%, var(--c-surface));
+}
+
+.admin-dialog .admin-destination-dialog-field legend {
+    padding: 0 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.admin-dialog .admin-destination-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 4px;
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.admin-dialog .admin-destination-choice input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    accent-color: var(--accent-color, var(--c-gold));
+}
+
+.admin-dialog .admin-destination-choice-copy {
+    display: grid;
+    gap: 2px;
+}
+
+.admin-dialog .admin-destination-choice-title {
+    font-weight: 700;
+    color: var(--c-ink);
+}
+
+.admin-dialog .admin-destination-choice-hint {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--c-muted);
+}
+
+.admin-dialog .admin-fp-pickers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.admin-dialog .admin-fp-context-note {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface-2, var(--c-surface));
+    color: var(--c-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.admin-dialog .admin-fp-context-note i {
+    color: var(--c-gold);
+    margin-top: 3px;
+}
+
+@media (max-width: 640px) {
+    #page-admin .admin-destination-field {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .admin-destination-badge {
+        margin-left: 0;
+        margin-top: 6px;
+    }
+
+    .admin-dialog .admin-fp-pickers {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-destination-badge,
+    .admin-resource-dest-pill {
+        transition: none;
+    }
+}

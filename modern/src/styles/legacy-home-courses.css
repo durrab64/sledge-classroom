@@ -5107,3 +5107,21 @@ body.is-admin #page-courses .file-action-btn.admin-action {
     }
 }
 
+/* Final Prep added a fifth primary link, which raises the inline navbar's
+   min-content width to ~900px (logo + five links + actions). Between 769px
+   and ~916px that pushed the clock/theme/admin controls off-screen. Fold to
+   the existing mobile menu a little earlier so every control stays reachable;
+   the menu still exposes every destination, including Final Prep. */
+@media (max-width: 960px) {
+    .nav-links {
+        display: none;
+    }
+
+    .nav-actions {
+        margin-left: auto;
+    }
+
+    .mobile-menu-btn {
+        display: flex;
+    }
+}
