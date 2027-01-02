@@ -11,13 +11,6 @@
     min-width: 220px;
 }
 
-#page-admin .admin-destination-hint {
-    margin: 4px 0 0;
-    font-size: 0.78rem;
-    line-height: 1.35;
-    color: var(--c-muted);
-}
-
 /* Destination badge in the resource panel heading */
 .admin-destination-badge {
     display: inline-flex;
